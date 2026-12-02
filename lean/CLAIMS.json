@@ -4,28 +4,28 @@
       "claim_id": "thm_A_part_a_time",
       "paper_ref": "Theorem A(a) (L150-157, L166)",
       "plain_name": "Theorem A(a) (headline deterministic 2^{n^{o(1)}} time bounds from [A26] or [O26])",
-      "status": "not formalized: no time-bounded computation in Lean's library",
+      "status": "not formalized",
       "lean_decl": "NONE",
       "cited_hypotheses": "NONE",
-      "notes": "Headline deterministic running-time summary of Corollary 1 (and the [O26] paragraph after Corollary 1); mathematical ingredients (test correctness, matching reductions, witness recovery, evaluation counts, and [A26] -> H(c)) are covered by cor_1_a26_implies_H, cor_1_implication, thm_1_test_correct, thm_1_eval_points, and thm_2{a,b,c}_decision_witness."
+      "notes": "Headline deterministic running-time summary of Corollary 1 (and the [O26] paragraph after Corollary 1); the release bounds evaluations and circuits but does not implement and count the bit operations of these algorithms. Mathematical ingredients are covered by cor_1_a26_implies_H, cor_1_implication, thm_1_test_correct, thm_1_eval_points, and thm_2{a,b,c}_decision_witness."
     },
     {
       "claim_id": "thm_A_part_b_time",
       "paper_ref": "Theorem A(b) (L150-152, L158-164, L166)",
       "plain_name": "Theorem A(b) (sharpened deterministic time bounds from [O26])",
-      "status": "not formalized: no time-bounded computation in Lean's library",
+      "status": "not formalized",
       "lean_decl": "NONE",
       "cited_hypotheses": "NONE",
-      "notes": "Headline deterministic running-time summary of Remark 1; mathematical tradeoff, test correctness, and sharpened evaluation-point count are covered by rem_1_tradeoff (PROVED GIVEN [O26] Theorem 1.1 (UNREFEREED))."
+      "notes": "Headline deterministic running-time summary of Remark 1; the release bounds evaluations and circuits but does not implement and count the bit operations of these algorithms. Mathematical tradeoff, test correctness, and sharpened evaluation-point count are covered by rem_1_tradeoff (PROVED GIVEN [O26] Theorem 1.1 (UNREFEREED))."
     },
     {
       "claim_id": "thm_1_time",
       "paper_ref": "Theorem 1 (L174-176, L280-321)",
       "plain_name": "Theorem 1 (deterministic time bound)",
-      "status": "not formalized: no time-bounded computation in Lean's library",
+      "status": "not formalized",
       "lean_decl": "NONE",
       "cited_hypotheses": "NONE",
-      "notes": "Time-bounded Turing-machine / bit-complexity claim not formalized; proved mathematical ingredients stand apart below."
+      "notes": "The release bounds evaluations and circuits but does not implement and count the bit operations of the algorithm; proved mathematical ingredients stand apart below."
     },
     {
       "claim_id": "thm_1_test_correct",
@@ -49,10 +49,10 @@
       "claim_id": "thm_2a_time",
       "paper_ref": "Theorem 2(a) (L180-183, L398, L402)",
       "plain_name": "Theorem 2(a) (Exact Matching deterministic time bound)",
-      "status": "not formalized: no time-bounded computation in Lean's library",
+      "status": "not formalized",
       "lean_decl": "NONE",
       "cited_hypotheses": "NONE",
-      "notes": "Deterministic time claim not formalized; proved ingredients stand apart below."
+      "notes": "The release bounds evaluations and circuits but does not implement and count the bit operations of the algorithm; proved ingredients stand apart below."
     },
     {
       "claim_id": "thm_2a_decision_witness",
@@ -67,10 +67,10 @@
       "claim_id": "thm_2b_time",
       "paper_ref": "Theorem 2(b) (L180-181, L184, L400, L402)",
       "plain_name": "Theorem 2(b) (bounded integer weights deterministic time bound)",
-      "status": "not formalized: no time-bounded computation in Lean's library",
+      "status": "not formalized",
       "lean_decl": "NONE",
       "cited_hypotheses": "NONE",
-      "notes": "Deterministic time claim not formalized; proved ingredients stand apart below."
+      "notes": "The release bounds evaluations and circuits but does not implement and count the bit operations of the algorithm; proved ingredients stand apart below."
     },
     {
       "claim_id": "thm_2b_decision_witness",
@@ -85,10 +85,10 @@
       "claim_id": "thm_2c_time",
       "paper_ref": "Theorem 2(c) (L180-181, L185, L390-396, L402)",
       "plain_name": "Theorem 2(c) (abelian-group labels deterministic time bound)",
-      "status": "not formalized: no time-bounded computation in Lean's library",
+      "status": "not formalized",
       "lean_decl": "NONE",
       "cited_hypotheses": "NONE",
-      "notes": "Deterministic time claim not formalized; proved ingredients stand apart below."
+      "notes": "The release bounds evaluations and circuits but does not implement and count the bit operations of the algorithm; proved ingredients stand apart below."
     },
     {
       "claim_id": "thm_2c_decision_witness",
@@ -103,10 +103,10 @@
       "claim_id": "cor_1_time",
       "paper_ref": "Corollary 1 (L189-191)",
       "plain_name": "Corollary 1 (deterministic time bound from [A26])",
-      "status": "not formalized: no time-bounded computation in Lean's library",
+      "status": "not formalized",
       "lean_decl": "NONE",
       "cited_hypotheses": "NONE",
-      "notes": "Inherits time-bound gap of Theorems 1 and 2."
+      "notes": "Inherits time-bound gap of Theorems 1 and 2; the release does not implement and count bit operations."
     },
     {
       "claim_id": "cor_1_a26_implies_H",
@@ -139,10 +139,10 @@
       "claim_id": "rem_1_time",
       "paper_ref": "Remark 1 (L405-422)",
       "plain_name": "Remark 1 (deterministic time bound from [O26])",
-      "status": "not formalized: no time-bounded computation in Lean's library",
+      "status": "not formalized",
       "lean_decl": "NONE",
       "cited_hypotheses": "NONE",
-      "notes": "Inherits time-bound gap of Theorems 1 and 2."
+      "notes": "Inherits time-bound gap of Theorems 1 and 2; the release does not implement and count bit operations."
     },
     {
       "claim_id": "rem_1_tradeoff",
@@ -175,10 +175,10 @@
       "claim_id": "lem_2_1_time",
       "paper_ref": "Lemma 2.1 (L219, L223)",
       "plain_name": "Lemma 2.1 (deterministic poly(n)-time constructibility)",
-      "status": "not formalized: no time-bounded computation in Lean's library",
+      "status": "not formalized",
       "lean_decl": "NONE",
       "cited_hypotheses": "NONE",
-      "notes": "Poly-time constructibility clause not formalized."
+      "notes": "The release defines the explicit design sets but does not implement and count the bit operations of constructing them in poly(n) time."
     },
     {
       "claim_id": "ki04_cor_7_4",
@@ -265,10 +265,10 @@
       "claim_id": "prop_3_1_time",
       "paper_ref": "Proposition 3.1 (L329, L352, L361)",
       "plain_name": "Proposition 3.1 (deterministic poly(n, |Gamma|)-time constructibility)",
-      "status": "not formalized: no time-bounded computation in Lean's library",
+      "status": "not formalized",
       "lean_decl": "NONE",
       "cited_hypotheses": "NONE",
-      "notes": "Poly-time constructibility clause not formalized."
+      "notes": "The release bounds the circuit size and encoding length but does not implement and count the bit operations of constructing the circuit in poly(n, |Gamma|) time."
     },
     {
       "claim_id": "rem_2_interpolation",
