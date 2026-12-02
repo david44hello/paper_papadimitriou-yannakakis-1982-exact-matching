@@ -10,13 +10,13 @@ Author: Dave Goel
 
 ## Summary
 
-On general $n$-vertex graphs ($n \ge 2$), this paper gives a deterministic subexponential algorithm running in time $2^{2^{K'(\log_2 n)^{3/4}}} = 2^{n^{o(1)}}$ for Exact Matching (including witness recovery), as well as for finding a perfect matching of prescribed integer weight in $[-n^C, n^C]$ or prescribed label sum in any finite abelian group of order at most $n^C$, and the corresponding $2^{s^{o(1)}}$ deterministic algorithm for low-degree integer polynomial identity testing (PIT). These bounds build on the November 2026 permanent lower bounds of Anthropic and OpenAI, with the stronger OpenAI bound further sharpening the Exact Matching time to $2^{2^{O((\log_2 n)^{1/2}\log_2\log_2(n+2))}}$.
+On general $n$-vertex graphs ($n \ge 2$), this paper gives a deterministic subexponential algorithm running in time $2^{2^{K'(\log_2 n)^{3/4}}} = 2^{n^{o(1)}}$ for Exact Matching (including witness recovery), as well as for finding a perfect matching of prescribed integer weight when edge weights lie in $[-n^C, n^C]$ or prescribed label sum in any finite abelian group of order at most $n^C$, and the corresponding $2^{s^{o(1)}}$ deterministic algorithm for low-degree integer polynomial identity testing (PIT). These bounds are based on the November 2026 permanent lower bound of Anthropic, or independently that of OpenAI; the stronger OpenAI bound further sharpens the Exact Matching time to $2^{2^{O((\log_2 n)^{1/2}\log_2\log_2(n+2))}}$.
 
 ## What is in this repository
 
 - `paper/` — frozen PDF of the paper (`exact_matching_short_v2.20.pdf`, v2.20).
 - `tex/` — public LaTeX source (`exact_matching_short_v2.20.tex`, v2.20).
-- [lean/](lean/) — the Lean 4 formal statements, proofs, claim audit, and verification scripts (pinned at tag [`v2.00`](https://github.com/david44hello/paper_papadimitriou-yannakakis-1982-exact-matching/tree/v2.00/lean); taking the cited permanent lower bounds as input, Lean verifies test correctness, the matching reductions, witness recovery, and the evaluation count). Its README says what is proved and how to verify it.
+- [lean/](lean/) — the Lean 4 formal statements, proofs, claim audit, and verification scripts (pinned at tag [`v2.00`](https://github.com/david44hello/paper_papadimitriou-yannakakis-1982-exact-matching/tree/v2.00/lean); taking the cited permanent lower bounds as input, Lean verifies test correctness, the matching reductions, witness recovery, and the evaluation count; the running-time bounds are outside this verification). Its README says what is proved and how to verify it.
 - [comparator/](comparator/) — the independent minimal-mode challenge statements and configuration for comparing them against the proof library with `lake comparator`.
 
 ## Licensing
