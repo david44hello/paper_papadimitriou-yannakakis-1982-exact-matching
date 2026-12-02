@@ -1,8 +1,26 @@
 {
   "paper": [
     {
+      "claim_id": "thm_A_part_a_time",
+      "paper_ref": "Theorem A(a) (L150-157, L166)",
+      "plain_name": "Theorem A(a) (headline deterministic 2^{n^{o(1)}} time bounds from [A26] or [O26])",
+      "status": "not formalized: no time-bounded computation in Lean's library",
+      "lean_decl": "NONE",
+      "cited_hypotheses": "NONE",
+      "notes": "Headline deterministic running-time summary of Corollary 1 (and the [O26] paragraph after Corollary 1); mathematical ingredients (test correctness, matching reductions, witness recovery, evaluation counts, and [A26] -> H(c)) are covered by cor_1_a26_implies_H, cor_1_implication, thm_1_test_correct, thm_1_eval_points, and thm_2{a,b,c}_decision_witness."
+    },
+    {
+      "claim_id": "thm_A_part_b_time",
+      "paper_ref": "Theorem A(b) (L150-152, L158-164, L166)",
+      "plain_name": "Theorem A(b) (sharpened deterministic time bounds from [O26])",
+      "status": "not formalized: no time-bounded computation in Lean's library",
+      "lean_decl": "NONE",
+      "cited_hypotheses": "NONE",
+      "notes": "Headline deterministic running-time summary of Remark 1; mathematical tradeoff, test correctness, and sharpened evaluation-point count are covered by rem_1_tradeoff (PROVED GIVEN [O26] Theorem 1.1 (UNREFEREED))."
+    },
+    {
       "claim_id": "thm_1_time",
-      "paper_ref": "Theorem 1 (L173-175, L281-322)",
+      "paper_ref": "Theorem 1 (L174-176, L280-321)",
       "plain_name": "Theorem 1 (deterministic time bound)",
       "status": "not formalized: no time-bounded computation in Lean's library",
       "lean_decl": "NONE",
@@ -11,7 +29,7 @@
     },
     {
       "claim_id": "thm_1_test_correct",
-      "paper_ref": "Theorem 1 (L173-175, L294-315)",
+      "paper_ref": "Theorem 1 (L174-176, L293-314)",
       "plain_name": "Theorem 1 ingredient: the test is correct",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.thm_1_test_correct",
@@ -20,7 +38,7 @@
     },
     {
       "claim_id": "thm_1_eval_points",
-      "paper_ref": "Theorem 1 (L173-175, L317-321)",
+      "paper_ref": "Theorem 1 (L174-176, L316-320)",
       "plain_name": "Theorem 1 ingredient: the number of evaluation points",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.thm_1_eval_points",
@@ -29,7 +47,7 @@
     },
     {
       "claim_id": "thm_2a_time",
-      "paper_ref": "Theorem 2(a) (L179-182, L399, L403)",
+      "paper_ref": "Theorem 2(a) (L180-183, L398, L402)",
       "plain_name": "Theorem 2(a) (Exact Matching deterministic time bound)",
       "status": "not formalized: no time-bounded computation in Lean's library",
       "lean_decl": "NONE",
@@ -38,7 +56,7 @@
     },
     {
       "claim_id": "thm_2a_decision_witness",
-      "paper_ref": "Theorem 2(a) (L179-182, L399, L403)",
+      "paper_ref": "Theorem 2(a) (L180-183, L398, L402)",
       "plain_name": "Theorem 2(a) ingredient: Exact Matching decision and witness recovery",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.thm_2a_decision_witness",
@@ -47,7 +65,7 @@
     },
     {
       "claim_id": "thm_2b_time",
-      "paper_ref": "Theorem 2(b) (L179-180, L183, L401, L403)",
+      "paper_ref": "Theorem 2(b) (L180-181, L184, L400, L402)",
       "plain_name": "Theorem 2(b) (bounded integer weights deterministic time bound)",
       "status": "not formalized: no time-bounded computation in Lean's library",
       "lean_decl": "NONE",
@@ -56,7 +74,7 @@
     },
     {
       "claim_id": "thm_2b_decision_witness",
-      "paper_ref": "Theorem 2(b) (L179-180, L183, L401, L403)",
+      "paper_ref": "Theorem 2(b) (L180-181, L184, L400, L402)",
       "plain_name": "Theorem 2(b) ingredient: bounded integer-weight decision and witness recovery",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.thm_2b_decision_witness",
@@ -65,7 +83,7 @@
     },
     {
       "claim_id": "thm_2c_time",
-      "paper_ref": "Theorem 2(c) (L179-180, L184, L391-397, L403)",
+      "paper_ref": "Theorem 2(c) (L180-181, L185, L390-396, L402)",
       "plain_name": "Theorem 2(c) (abelian-group labels deterministic time bound)",
       "status": "not formalized: no time-bounded computation in Lean's library",
       "lean_decl": "NONE",
@@ -74,7 +92,7 @@
     },
     {
       "claim_id": "thm_2c_decision_witness",
-      "paper_ref": "Theorem 2(c) (L179-180, L184, L391-397, L403)",
+      "paper_ref": "Theorem 2(c) (L180-181, L185, L390-396, L402)",
       "plain_name": "Theorem 2(c) ingredient: abelian-group decision and witness recovery",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.thm_2c_decision_witness",
@@ -83,7 +101,7 @@
     },
     {
       "claim_id": "cor_1_time",
-      "paper_ref": "Corollary 1 (L188-190)",
+      "paper_ref": "Corollary 1 (L189-191)",
       "plain_name": "Corollary 1 (deterministic time bound from [A26])",
       "status": "not formalized: no time-bounded computation in Lean's library",
       "lean_decl": "NONE",
@@ -92,25 +110,34 @@
     },
     {
       "claim_id": "cor_1_a26_implies_H",
-      "paper_ref": "Corollary 1 (L171, L189)",
-      "plain_name": "Corollary 1 ingredient: [A26] Theorem 1.1 implies Hypothesis H(c)",
-      "status": "PROVED GIVEN [A26] Theorem 1.1 (UNREFEREED)",
+      "paper_ref": "Corollary 1 (L168-172, L189-191)",
+      "plain_name": "Corollary 1 ingredient: permanent lower bound H(c) holds via locally checked [A26] real-field proof",
+      "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.cor_1_a26_implies_H",
-      "cited_hypotheses": "A26_MainTheorem (UNREFEREED)",
-      "notes": "Instantiation of A26_MainTheorem at p=0, F=Q via paperPerm_eq_perm."
+      "cited_hypotheses": "NONE",
+      "notes": "Proved from Lean's three standard axioms alone via locally checked upstream [A26] real-field proof (anthropics/formal-math 11b6c7e3, Paper.Rate, Apache 2.0; machine-checked, not yet human-refereed) lifted from Q to R via A26RealBridge (distinct from an assumed literature hypothesis)."
     },
     {
       "claim_id": "cor_1_implication",
-      "paper_ref": "Corollary 1 (L188-190)",
-      "plain_name": "Corollary 1 ingredient: [A26] Theorem 1.1 yields PIT test and evaluation bounds",
-      "status": "PROVED GIVEN [A26] Theorem 1.1 (UNREFEREED)",
+      "paper_ref": "Corollary 1 (L189-191)",
+      "plain_name": "Corollary 1 ingredient: permanent lower bound H(c) yields PIT test correctness and evaluation-point bounds",
+      "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.cor_1_implication",
-      "cited_hypotheses": "A26_MainTheorem (UNREFEREED)",
-      "notes": "Combines cor_1_a26_implies_H with unconditional thm_1_test_correct."
+      "cited_hypotheses": "NONE",
+      "notes": "Combines locally checked [A26] real-field proof (cor_1_a26_implies_H, machine-checked, not yet human-refereed) with self-contained unconditional thm_1_test_correct; removes hA26 for correctness and evaluation count (running-time bounds remain outside formal verification)."
+    },
+    {
+      "claim_id": "cor_1_o26_implies_H",
+      "paper_ref": "Sec 1 after Cor. 1 (L172, L193)",
+      "plain_name": "Standalone paragraph: [O26] Theorem 1.1 independently implies permanent lower bound H(c)",
+      "status": "not formalized",
+      "lean_decl": "NONE",
+      "cited_hypotheses": "NONE",
+      "notes": "Hand-proved alternative route via [O26] outside Corollary 1; circuit-model inclusion (step_rem1_computes_to_o26) and base-change inequality (step_rem1_ln_vs_log2) are proved separately, while the full [O26] -> H(c) deduction is not formalized (Remark 1 formalizes the sharper tradeoff directly via rem_1_tradeoff GIVEN O26_Thm_1_1)."
     },
     {
       "claim_id": "rem_1_time",
-      "paper_ref": "Remark 1 (L192-194)",
+      "paper_ref": "Remark 1 (L405-422)",
       "plain_name": "Remark 1 (deterministic time bound from [O26])",
       "status": "not formalized: no time-bounded computation in Lean's library",
       "lean_decl": "NONE",
@@ -119,7 +146,7 @@
     },
     {
       "claim_id": "rem_1_tradeoff",
-      "paper_ref": "Remark 1 (L192-194)",
+      "paper_ref": "Remark 1 (L405-422)",
       "plain_name": "Remark 1 ingredient: [O26] parameter tradeoff, test correctness, and evaluation-point bound",
       "status": "PROVED GIVEN [O26] Theorem 1.1 (UNREFEREED)",
       "lean_decl": "ExactMatching.Paper.rem_1_tradeoff",
@@ -128,7 +155,7 @@
     },
     {
       "claim_id": "lem_2_1_irred_exists",
-      "paper_ref": "Lemma 2.1 proof (L224)",
+      "paper_ref": "Lemma 2.1 proof (L223)",
       "plain_name": "Lemma 2.1 ingredient: irreducible polynomial over F_2",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.lem_2_1_irred_exists",
@@ -137,7 +164,7 @@
     },
     {
       "claim_id": "lem_2_1_design",
-      "paper_ref": "Lemma 2.1 (L219-225)",
+      "paper_ref": "Lemma 2.1 (L218-224)",
       "plain_name": "Lemma 2.1 (explicit polynomial-graph design)",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.lem_2_1_design",
@@ -146,7 +173,7 @@
     },
     {
       "claim_id": "lem_2_1_time",
-      "paper_ref": "Lemma 2.1 (L220, L224)",
+      "paper_ref": "Lemma 2.1 (L219, L223)",
       "plain_name": "Lemma 2.1 (deterministic poly(n)-time constructibility)",
       "status": "not formalized: no time-bounded computation in Lean's library",
       "lean_decl": "NONE",
@@ -155,7 +182,7 @@
     },
     {
       "claim_id": "ki04_cor_7_4",
-      "paper_ref": "Lemma 2.2 proof (L246)",
+      "paper_ref": "Lemma 2.2 proof (L245)",
       "plain_name": "Unconditional root-finding circuit existence ([KI04] Cor. 7.4)",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.ki04_cor_7_4",
@@ -164,7 +191,7 @@
     },
     {
       "claim_id": "lem_2_2_reconstruction",
-      "paper_ref": "Lemma 2.2 (L233-249)",
+      "paper_ref": "Lemma 2.2 (L232-248)",
       "plain_name": "Lemma 2.2 (reconstruction and circuit-model transfer)",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.lem_2_2_reconstruction",
@@ -173,7 +200,7 @@
     },
     {
       "claim_id": "step_2_2_nonvanishing",
-      "paper_ref": "Lemma 2.2 proof (L240, L244)",
+      "paper_ref": "Lemma 2.2 proof (L239, L243)",
       "plain_name": "Multivariate polynomial nonvanishing on a grid",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.step_2_2_nonvanishing",
@@ -182,7 +209,7 @@
     },
     {
       "claim_id": "step_2_2_model_transfer",
-      "paper_ref": "Lemma 2.2 proof (L248)",
+      "paper_ref": "Lemma 2.2 proof (L247)",
       "plain_name": "Circuit-model transfer and functional-to-formal lift",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.step_2_2_model_transfer",
@@ -191,7 +218,7 @@
     },
     {
       "claim_id": "prop_3_1_pfaffian_identity",
-      "paper_ref": "Proposition 3.1 (L329-351)",
+      "paper_ref": "Proposition 3.1 (L328-350)",
       "plain_name": "Proposition 3.1 ingredient: group-ring Tutte-Pfaffian identity",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.prop_3_1_pfaffian_identity",
@@ -200,7 +227,7 @@
     },
     {
       "claim_id": "prop_3_1_cyclic_rank_bound",
-      "paper_ref": "Proposition 3.1 proof (L362)",
+      "paper_ref": "Proposition 3.1 proof (L361)",
       "plain_name": "Proposition 3.1 ingredient: cyclic factor rank bound",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.prop_3_1_cyclic_rank_bound",
@@ -209,7 +236,7 @@
     },
     {
       "claim_id": "pfaffian_clow_circuit_exists",
-      "paper_ref": "Proposition 3.1 proof (L353)",
+      "paper_ref": "Proposition 3.1 proof (L352)",
       "plain_name": "Unconditional division-free {0, +-1}-constant Pfaffian circuit",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.pfaffian_clow_circuit_exists",
@@ -218,7 +245,7 @@
     },
     {
       "claim_id": "prop_3_1_wire_expansion",
-      "paper_ref": "Proposition 3.1 proof (L355-362)",
+      "paper_ref": "Proposition 3.1 proof (L354-361)",
       "plain_name": "Proposition 3.1 ingredient: Z[Gamma] wire expansion",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.prop_3_1_wire_expansion",
@@ -227,7 +254,7 @@
     },
     {
       "claim_id": "prop_3_1_pfaffian_circuit",
-      "paper_ref": "Proposition 3.1 (L329-363)",
+      "paper_ref": "Proposition 3.1 (L328-362)",
       "plain_name": "Proposition 3.1 (group-ring Pfaffian identity and circuit construction)",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.prop_3_1_pfaffian_circuit",
@@ -236,7 +263,7 @@
     },
     {
       "claim_id": "prop_3_1_time",
-      "paper_ref": "Proposition 3.1 (L330, L353, L362)",
+      "paper_ref": "Proposition 3.1 (L329, L352, L361)",
       "plain_name": "Proposition 3.1 (deterministic poly(n, |Gamma|)-time constructibility)",
       "status": "not formalized: no time-bounded computation in Lean's library",
       "lean_decl": "NONE",
@@ -245,7 +272,7 @@
     },
     {
       "claim_id": "rem_2_interpolation",
-      "paper_ref": "Remark 2 (L406-408)",
+      "paper_ref": "Remark 2 (L424-426)",
       "plain_name": "Remark 2 (alternative Lagrange interpolation identity)",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.rem_2_interpolation",
@@ -254,7 +281,7 @@
     },
     {
       "claim_id": "paperPerm_eq_perm",
-      "paper_ref": "Sec 1 (L165, L171)",
+      "paper_ref": "Sec 1 (L145, L168-172)",
       "plain_name": "Permanent row/column convention agreement",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.paperPerm_eq_perm",
@@ -263,7 +290,7 @@
     },
     {
       "claim_id": "cov_asymptotic_between",
-      "paper_ref": "Intro L162, Fig 1 L153, L177",
+      "paper_ref": "Sec 1 L142, Fig 1 L131, L178",
       "plain_name": "Asymptotic rate identity and comparisons",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.cov_asymptotic_between",
@@ -272,16 +299,16 @@
     },
     {
       "claim_id": "cov_grid_prior_pit",
-      "paper_ref": "Theorem 1 proof (L294)",
+      "paper_ref": "Theorem 1 proof (L293)",
       "plain_name": "Small-input grid evaluation size bound",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.cov_grid_prior_pit",
       "cited_hypotheses": "NONE",
-      "notes": "(s+1)^s <= 2^{2 s log_2 s} for s >= 2 (Table 1 simplex bound binom(2s,s) <= 4^s also used in L294/L313)."
+      "notes": "(s+1)^s <= 2^{2 s log_2 s} for s >= 2 (Table 1 simplex bound binom(2s,s) <= 4^s also used in L293/L312)."
     },
     {
       "claim_id": "cov_tab1_rnc_rp",
-      "paper_ref": "Table 1 caption (L210)",
+      "paper_ref": "Table 1 caption (L209)",
       "plain_name": "Table 1 RNC/RP/coRP randomized parallel complexity",
       "status": "not formalized: no randomized or parallel complexity in Lean's library",
       "lean_decl": "NONE",
@@ -290,7 +317,7 @@
     },
     {
       "claim_id": "step_thm1_eq1",
-      "paper_ref": "Theorem 1 eq. (1) (L288-291)",
+      "paper_ref": "Theorem 1 eq. (1) (L287-290)",
       "plain_name": "Theorem 1 parameter lower bound eq. (1)",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.step_thm1_eq1",
@@ -299,7 +326,7 @@
     },
     {
       "claim_id": "step_thm1_threshold",
-      "paper_ref": "Theorem 1 proof (L292)",
+      "paper_ref": "Theorem 1 proof (L291)",
       "plain_name": "Theorem 1 threshold s_0",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.step_thm1_threshold",
@@ -308,7 +335,7 @@
     },
     {
       "claim_id": "step_thm1_ryser",
-      "paper_ref": "Theorem 1 proof (L302-305)",
+      "paper_ref": "Theorem 1 proof (L301-304)",
       "plain_name": "Ryser's formula for the permanent",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.step_thm1_ryser",
@@ -317,7 +344,7 @@
     },
     {
       "claim_id": "step_thm1_small_inputs",
-      "paper_ref": "Theorem 1 proof (L294)",
+      "paper_ref": "Theorem 1 proof (L293)",
       "plain_name": "Small-input mod-2^{B_0} grid test exactness",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.step_thm1_small_inputs",
@@ -326,7 +353,7 @@
     },
     {
       "claim_id": "step_thm1_modulus_exact",
-      "paper_ref": "Theorem 1 proof (L311-315)",
+      "paper_ref": "Theorem 1 proof (L310-314)",
       "plain_name": "Large-input mod-2^B exactness",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.step_thm1_modulus_exact",
@@ -335,7 +362,7 @@
     },
     {
       "claim_id": "step_thm1_B_bound",
-      "paper_ref": "Theorem 1 proof (L298, Fig 2 L263)",
+      "paper_ref": "Theorem 1 proof (L297, Fig 2 L262)",
       "plain_name": "Modulus bit-length bound B = O(s^{3/2} log s)",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.step_thm1_B_bound",
@@ -344,7 +371,7 @@
     },
     {
       "claim_id": "step_rem1_ln_vs_log2",
-      "paper_ref": "Remark 1 (L193)",
+      "paper_ref": "Remark 1 (L406-412)",
       "plain_name": "Natural vs base-2 double-log comparison",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.step_rem1_ln_vs_log2",
@@ -353,7 +380,7 @@
     },
     {
       "claim_id": "step_rem1_computes_to_o26",
-      "paper_ref": "Remark 1 (L193)",
+      "paper_ref": "Remark 1 (L413)",
       "plain_name": "[A26] Computes implies [O26] O26ExactComputes",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.step_rem1_computes_to_o26",
@@ -362,7 +389,7 @@
     },
     {
       "claim_id": "step_thm2_odd_n",
-      "paper_ref": "Theorem 2 proof (L389)",
+      "paper_ref": "Theorem 2 proof (L388)",
       "plain_name": "Odd-vertex graphs have no perfect matching",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.step_thm2_odd_n",
@@ -371,7 +398,7 @@
     },
     {
       "claim_id": "step_thm2c_self_reduction",
-      "paper_ref": "Theorem 2(c) proof (L397)",
+      "paper_ref": "Theorem 2(c) proof (L396)",
       "plain_name": "Edge-deletion self-reduction",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.step_thm2c_self_reduction",
@@ -380,7 +407,7 @@
     },
     {
       "claim_id": "step_thm2a_embedding",
-      "paper_ref": "Theorem 2(a) proof (L399)",
+      "paper_ref": "Theorem 2(a) proof (L398)",
       "plain_name": "Exact Matching cyclic embedding Z_{n/2+1}",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.step_thm2a_embedding",
@@ -389,7 +416,7 @@
     },
     {
       "claim_id": "step_thm2b_embedding",
-      "paper_ref": "Theorem 2(b) proof (L401)",
+      "paper_ref": "Theorem 2(b) proof (L400)",
       "plain_name": "Bounded integer weights shifted cyclic embedding Z_{nW+1}",
       "status": "PROVED",
       "lean_decl": "ExactMatching.Paper.step_thm2b_embedding",
@@ -398,7 +425,7 @@
     },
     {
       "claim_id": "nonclaim_history_defs_disc",
-      "paper_ref": "Abstract L58-60, Sec 1 L67 & L157-162, Figs 1-3, Table 1 lit cols, Discussion L410-416, Ack L418-419",
+      "paper_ref": "Abstract L52-55, Sec 1 L62 & L135-147, Figs 1-3, Table 1 lit cols, Discussion L428-434, Ack L436-437",
       "plain_name": "Historical background, definitions, schematic figures, open directions",
       "status": "NOT COUNTED",
       "lean_decl": "NONE",
@@ -584,12 +611,8 @@
     ]
   },
   "inputs": {
-    "ExactMatching.Paper.cor_1_a26_implies_H": [
-      "A26_MainTheorem"
-    ],
-    "ExactMatching.Paper.cor_1_implication": [
-      "A26_MainTheorem"
-    ],
+    "ExactMatching.Paper.cor_1_a26_implies_H": [],
+    "ExactMatching.Paper.cor_1_implication": [],
     "ExactMatching.Paper.cov_asymptotic_between": [],
     "ExactMatching.Paper.cov_grid_prior_pit": [],
     "ExactMatching.Paper.ki04_cor_7_4": [],

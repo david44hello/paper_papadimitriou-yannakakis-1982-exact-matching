@@ -75,9 +75,12 @@ def report(claims):
         "",
         "Every formalized declaration below depends strictly on Lean's three standard axioms "
         "(`propext`, `Classical.choice`, `Quot.sound`), with zero custom `axiom` declarations. "
-        "Only the two unrefereed external results (`A26_MainTheorem`, `O26_Thm_1_1`) enter as "
-        "explicit hypotheses of the three declarations that use them (`KI04_Cor_7_4` is proved "
-        "unconditionally as `ExactMatching.Paper.ki04_cor_7_4`), verified mechanically below.",
+        "32 declarations are proved self-contained (including `[MSV04]` and `KI04_Cor_7_4`), "
+        "2 Corollary 1 declarations (`cor_1_a26_implies_H`, `cor_1_implication`) are proved via "
+        "the locally checked Apache-2.0 upstream `[A26]` real-field permanent lower-bound proof "
+        "(`anthropics/formal-math` `11b6c7e3`, `Paper.Rate`; machine-checked, not yet human-refereed, "
+        "distinct from an assumed literature hypothesis), and only `rem_1_tradeoff` takes an "
+        "explicit assumed unrefereed literature hypothesis (`O26_Thm_1_1`), verified mechanically below.",
         "",
         "| Claim ID | Paper ref | Plain name | Status | Lean declaration | Cited hypotheses |",
         "|---|---|---|---|---|---|",

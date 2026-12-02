@@ -16,8 +16,8 @@ On general $n$-vertex graphs ($n \ge 2$), this paper gives a deterministic subex
 
 - `paper/` — frozen PDF of the paper (`exact_matching_short_v2.20.pdf`, v2.20).
 - `tex/` — public LaTeX source (`exact_matching_short_v2.20.tex`, v2.20).
-- [lean/](lean/) — the Lean 4 formal statements, proofs, claim audit, and verification scripts (pinned at tag [`v2.00`](https://github.com/david44hello/paper_papadimitriou-yannakakis-1982-exact-matching/tree/v2.00/lean); taking the cited permanent lower bounds as input, Lean verifies test correctness, the matching reductions, witness recovery, and the evaluation count; the running-time bounds are outside this verification). Its README says what is proved and how to verify it.
-- [comparator/](comparator/) — the independent minimal-mode challenge statements and configuration for comparing them against the proof library with `lake comparator`.
+- [lean/](lean/) — the Lean 4 formal statements, proofs, claim audit, and verification scripts (35 declarations in `ExactMatching.Paper`: 32 proved self-contained, Corollary 1's 2 declarations proved from Lean's three standard axioms alone via the locally checked Apache-2.0 Lean 4.35.0 port of `[A26]` `Paper.Rate` at `anthropics/formal-math` `11b6c7e3` — see [lean/THIRD_PARTY_A26_NOTICE.md](lean/THIRD_PARTY_A26_NOTICE.md) — and Remark 1's tradeoff proved given `[O26]` `O26_Thm_1_1` unrefereed; deterministic running-time bounds including Theorem A(a)–(b), the standalone `[O26]`-to-`H(c)` paragraph after Corollary 1, and randomized/parallel complexity remarks are outside this verification). Its README says what is proved and how to verify it.
+- [comparator/](comparator/) — the independent minimal-mode challenge statements and configuration for comparing all 35 target declarations against the proof library with `lake comparator`.
 
 ## Licensing
 

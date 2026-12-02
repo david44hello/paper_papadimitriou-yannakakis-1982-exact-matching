@@ -516,16 +516,20 @@ theorem thm_2b_decision_witness (c : ℝ) (μ₀ : ℕ) (hH : HypothesisH c μ�
               expTwo (expTwo (K'_C * (Real.logb 2 ((2 * k : ℕ) : ℝ)) ^ (3 / 4 : ℝ)))) := by
   sorry
 
-/-! ### Corollary 1 — Instantiation via `[A26]` Theorem 1.1 (**UNREFEREED**) -/
+/-! ### Corollary 1 — Instantiation via locally checked `[A26]` real-field permanent lower bound -/
 
-/-- Corollary 1 (unconditional implication): `[A26]` `MainTheorem` over `ℚ` implies `HypothesisH c μ₀`. -/
-theorem cor_1_a26_implies_H (hA26 : A26_MainTheorem.{0}) :
+/-- Corollary 1 (`HypothesisH` existence): proved from Lean's three standard axioms alone via the
+locally checked Apache-2.0 upstream `[A26]` real-field permanent lower bound (`Paper.thm_main`,
+`anthropics/formal-math` `11b6c7e3`) lifted from `ℚ` to `ℝ` (`A26RealBridge`). -/
+theorem cor_1_a26_implies_H :
     ∃ (c : ℝ) (μ₀ : ℕ), HypothesisH c μ₀ := by
   sorry
 
-/-- Corollary 1 ingredient: conditional on `A26_MainTheorem` (**UNREFEREED**) ,
-`HypothesisH c μ₀` holds and yields the PIT test correctness and evaluation-point bounds. -/
-theorem cor_1_implication (hA26 : A26_MainTheorem.{0}) :
+/-- Corollary 1 ingredient: `HypothesisH c μ₀` holds and yields the PIT test correctness and
+evaluation-point bounds, proved from Lean's three standard axioms alone via the locally checked
+upstream `[A26]` real-field permanent lower bound (`A26RealBridge`) and unconditional
+`KI04Newton.ki04_cor_7_4_proved`. -/
+theorem cor_1_implication :
     ∃ (c : ℝ) (μ₀ : ℕ), HypothesisH c μ₀ ∧
       ∃ (A s₀ : ℕ) (K : ℝ), 1 ≤ A ∧ 4 ≤ s₀ ∧ 0 < K ∧
         (∀ s ≥ s₀,
@@ -561,7 +565,7 @@ theorem step_rem1_computes_to_o26 {R : Type u} {V : Type} [CommRing R]
     O26ExactComputes f s := by
   sorry
 
-/-- Remark 1 ingredient: conditional on `O26_Thm_1_1` (**UNREFEREED**) ,
+/-- Remark 1 ingredient: conditional on `O26_Thm_1_1` (**UNREFEREED**),
 fixing `C₁ ≥ 4` and taking `μ = o26Mu C₁ N₀ s` yields explicit test correctness for
 `pitSmallTest` / `o26LargeTest` and sharpened evaluation-point bound
 `exp₂(exp₂(K'' (log₂ s)^(1/2) log₂ log₂(s + 2)))` (and `K'''`, `K'''_C` for matching sizes). -/
