@@ -1,10 +1,25 @@
-# Exact Matching in deterministic time $2^{n^{o(1)}}$ from permanent lower bounds
+# Deterministic Exact Matching in Subexponential Time
 
-The paper: https://doi.org/10.5281/zenodo.24587196
+Author: Dave Goel
 
-## What is in this repository?
+## Paper (v2.20)
 
-- The [Lean directory](lean/) contains the formal statements, Lean 4 proofs, claim audit, and verification scripts for all mathematical ingredients of Theorem 1, Theorem 2(a)–(c), Corollary 1, Remark 1, Lemma 2.1, Lemma 2.2 (including an unconditional division-free Newton-iteration and Strassen-homogenization proof of root-finding circuit existence), Proposition 3.1 (including an unconditional division-free alternating-clow-sequence Pfaffian circuit construction), and Remark 2.
-- The [comparator directory](comparator/) contains the independent minimal-mode challenge statements and configuration for comparing them against the proof library with `lake comparator`.
+- Hexagon: https://hexagonmath.org/2611.01193
+- Zenodo (all versions): https://doi.org/10.5281/zenodo.24587196
+- Palomar formalization entry: https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-29-000009&version=1
 
-Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+## Summary
+
+On general $n$-vertex graphs ($n \ge 2$), this paper gives a deterministic subexponential algorithm running in time $2^{2^{K'(\log_2 n)^{3/4}}} = 2^{n^{o(1)}}$ for Exact Matching (including witness recovery), as well as for finding a perfect matching of prescribed integer weight in $[-n^C, n^C]$ or prescribed label sum in any finite abelian group of order at most $n^C$, and the corresponding $2^{s^{o(1)}}$ deterministic algorithm for low-degree integer polynomial identity testing (PIT). These bounds build on the November 2026 permanent lower bounds of Anthropic and OpenAI, with the stronger OpenAI bound further sharpening the Exact Matching time to $2^{2^{O((\log_2 n)^{1/2}\log_2\log_2(n+2))}}$.
+
+## What is in this repository
+
+- `paper/` — frozen PDF of the paper (`exact_matching_short_v2.20.pdf`, v2.20).
+- `tex/` — public LaTeX source (`exact_matching_short_v2.20.tex`, v2.20).
+- [lean/](lean/) — the Lean 4 formal statements, proofs, claim audit, and verification scripts (pinned at tag [`v2.00`](https://github.com/david44hello/paper_papadimitriou-yannakakis-1982-exact-matching/tree/v2.00/lean); taking the cited permanent lower bounds as input, Lean verifies test correctness, the matching reductions, witness recovery, and the evaluation count). Its README says what is proved and how to verify it.
+- [comparator/](comparator/) — the independent minimal-mode challenge statements and configuration for comparing them against the proof library with `lake comparator`.
+
+## Licensing
+
+- `paper/` and `tex/`: Copyright (C) Dave Goel 2026--now. All rights reserved.
+- `lean/` and `comparator/`: Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see [LICENSE](LICENSE).

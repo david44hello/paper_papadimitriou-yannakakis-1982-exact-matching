@@ -1,0 +1,502 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,needspace,placeins,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+
+\widowpenalty=10000
+\clubpenalty=10000
+
+\definecolor{holdsG}{RGB}{24,130,62}
+\definecolor{unknownG}{gray}{0.82}
+\definecolor{boxFill}{RGB}{238,244,252}
+\definecolor{boxEdge}{RGB}{45,95,155}
+\definecolor{warnFill}{RGB}{253,242,240}
+\definecolor{warnEdge}{RGB}{180,55,45}
+\definecolor{okFill}{RGB}{228,247,234}
+\definecolor{okEdge}{RGB}{36,138,72}
+
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+\def\UrlBreaks{\do\/\do-\do.\do\_}
+\hypersetup{
+  pdftitle={Deterministic Exact Matching in Subexponential Time},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\PERM}{\operatorname{PERM}}
+\newcommand{\Pf}{\operatorname{Pf}}
+\newcommand{\NW}{\operatorname{NW}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\expTwo}{\exp_2}
+
+\title{Deterministic Exact Matching in Subexponential Time}
+\author{Dave Goel}
+\date{\small First version: November 26, 2026. This version (2.20): December 1, 2026.}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In 1982 Papadimitriou and Yannakakis posed the \emph{Exact Matching} problem: given a graph whose edges are colored red and blue and an integer $k$, decide whether the graph contains a perfect matching with exactly $k$ red edges. Mulmuley, Vazirani, and Vazirani placed Exact Matching in randomized parallel and polynomial time ($\mathsf{RNC}\subseteq\mathsf{RP}$) in 1987, yet on general $n$-vertex graphs no deterministic subexponential ($2^{o(n)}$) algorithm was known before the November 2026 permanent lower bounds. Writing $\expTwo(t):=2^t$, on general $n$-vertex graphs ($n\ge 2$) we give a deterministic algorithm running in time $\expTwo(\expTwo(K'(\log_2 n)^{3/4}))=2^{n^{o(1)}}$ (for a constant $K'>0$) for Exact Matching, including witness recovery (outputting a matching), and likewise (with $K'$ depending on~$C$) for finding a perfect matching of prescribed integer weight when edge weights lie in $[-n^C,n^C]$ or prescribed label sum in any finite abelian group of order at most $n^C$ ($C>0$). For low-degree integer polynomial identity testing (PIT) on arithmetic circuits over $\Z$ of encoding length at most $s\ge 2$ computing polynomials of total degree and coefficient bit-length at most $s$, the same method runs in deterministic time $\expTwo(\expTwo(K(\log_2 s)^{3/4}))=2^{s^{o(1)}}$ (for a constant $K>0$). These bounds are based on the November 2026 permanent lower bound of Anthropic (formalized in Lean~4), or independently that of OpenAI; the stronger OpenAI bound further sharpens the Exact Matching time to $\expTwo(\expTwo(O((\log_2 n)^{1/2}\log_2\log_2(n+2))))$. Whereas Kabanets and Impagliazzo (2004) with division-free Pfaffians already convert any superpolynomial permanent lower bound into deterministic time $2^{n^\varepsilon}$ for each fixed $\varepsilon>0$, our explicit quantitative hardness--randomness tradeoff and unified division-free Pfaffian circuit over integral group rings sharpen this uniformly into $2^{n^{o(1)}}$ and extend it to arbitrary polynomial-order finite abelian groups. Taking the cited permanent lower bounds as input, Lean verifies test correctness, the matching reductions, witness recovery and the evaluation count; the running-time bounds are outside this verification.\footnotemark
+\end{abstract}
+\footnotetext{These parts are proved in Lean~4 from Lean's three standard axioms and the cited lower bounds of Anthropic~\cite{A26} and OpenAI~\cite{O26}, and checked with \texttt{lake comparator}: \url{https://github.com/david44hello/paper_papadimitriou-yannakakis-1982-exact-matching/tree/v2.00/lean}}
+
+\noindent{\small\textit{2020 Mathematics Subject Classification:} Primary 68Q15; Secondary 68W20, 05C70, 68Q25.}\par
+\noindent{\small\textit{Keywords:} Exact Matching, polynomial identity testing, derandomization, permanent lower bounds, Kabanets--Impagliazzo, Pfaffian, finite abelian groups.}\par
+
+\section{Introduction}
+
+In 1982 Papadimitriou and Yannakakis~\cite{PY82} introduced the \emph{Exact Matching} problem: given a graph $G=(V,E)$ on $n$ vertices whose edges are colored red and blue (with red edge set $R\subseteq E$) and an integer $k$, decide whether one can pair up all vertices along disjoint edges---a \emph{perfect matching}---using exactly $k$ red edges, and find such a matching if one exists. They conjectured the problem to be $\mathsf{NP}$-complete. Five years later, Mulmuley, Vazirani, and Vazirani~\cite{MVV87} introduced the Isolation Lemma and gave a fast randomized parallel ($\mathsf{RNC}\subseteq\mathsf{RP}$) algorithm for Exact Matching, and Camerini, Galbiati, and Maffioli~\cite{CGM92} extended this algebraic method to weighted and matroid-intersection variants. More than four decades after its introduction, Exact Matching remains one of the very few natural combinatorial problems solvable quickly with random coin flips ($\mathsf{RP}$) yet not known to lie in deterministic polynomial time ($\mathsf{P}$). It is highlighted as a central open problem in Svensson and Tarnawski's FOCS~2017 Best Paper~\cite[Section~1]{ST17} and by El~Maalouly, Steiner, and Wulf~\cite{ESW23}, much like \emph{Polynomial Identity Testing} (PIT)---deciding whether a compact arithmetic circuit computes the identically zero polynomial (in $\mathsf{coRP}$, randomized polynomial time with one-sided error)---which Shpilka and Yehudayoff~\cite[Chapter~4]{SY10}, Saxena~\cite{Sax14}, and Wigderson~\cite[Chapters~7 and~12]{Wig19} single out as one of the premier open testbeds for derandomization.
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[x=0.86cm,y=0.78cm,font=\small]
+\pgfmathsetmacro{\xP}{0.0}
+\pgfmathsetmacro{\xQP}{1.7}
+\pgfmathsetmacro{\xOAI}{2.8}
+\pgfmathsetmacro{\xSub}{4.3}
+\pgfmathsetmacro{\xEps}{6.7}
+\pgfmathsetmacro{\xExp}{9.3}
+\pgfmathsetmacro{\xMax}{10.5}
+
+\node[anchor=base, font=\footnotesize] at (\xP, 4.70) {$\mathsf{P}$};
+\node[anchor=base, font=\footnotesize] at (4.15, 4.70) {general $n$-vertex graphs (deterministic time)};
+\node[anchor=base, font=\footnotesize] at (\xExp+0.35, 4.70) {subset DP $2^{\Theta(n)}$};
+
+\fill[unknownG] (\xP, 3.65) rectangle (\xExp, 4.25);
+\fill[holdsG] (\xExp, 3.65) rectangle (\xMax, 4.25);
+\draw (\xP, 3.65) rectangle (\xMax, 4.25);
+\node[left, inner sep=5pt, align=right, font=\footnotesize] at (\xP, 3.95) {\textbf{Before Nov.\ 2026}\\[-1pt]\scriptsize \cite{PY82,MVV87,ESW23,Sil25}};
+
+\fill[unknownG] (\xP, 2.50) rectangle (\xEps, 3.10);
+\fill[holdsG] (\xEps, 2.50) rectangle (\xMax, 3.10);
+\draw (\xP, 2.50) rectangle (\xMax, 3.10);
+\node[left, inner sep=5pt, align=right, font=\footnotesize] at (\xP, 2.80) {\textbf{KI\,\cite{KI04} + Pfaffian\,\cite{MSV04} + \cite{A26}}\\[-1pt]\scriptsize for each fixed $\varepsilon>0$};
+
+\fill[unknownG] (\xP, 1.35) rectangle (\xSub, 1.95);
+\fill[holdsG] (\xSub, 1.35) rectangle (\xMax, 1.95);
+\draw (\xP, 1.35) rectangle (\xMax, 1.95);
+\node[left, inner sep=5pt, align=right, font=\footnotesize] at (\xP, 1.65) {\textbf{This paper + Anthropic \cite{A26}}\\[-1pt]\scriptsize Thm.~\ref{thm:mainA}(a); Cor.~\ref{cor:a26}};
+
+\fill[unknownG] (\xP, 0.20) rectangle (\xOAI, 0.80);
+\fill[holdsG] (\xOAI, 0.20) rectangle (\xMax, 0.80);
+\draw (\xP, 0.20) rectangle (\xMax, 0.80);
+\node[left, inner sep=5pt, align=right, font=\footnotesize] at (\xP, 0.50) {\textbf{This paper + OpenAI \cite{O26}}\\[-1pt]\scriptsize Thm.~\ref{thm:mainA}(b); Rem.~\ref{rem:o26}};
+
+\draw[line width=1.2pt] (\xP, -0.18) -- (\xP, 4.50);
+\draw[line width=1.2pt] (\xExp, -0.18) -- (\xExp, 4.50);
+\draw[densely dashed, line width=0.75pt] (\xEps, -0.18) -- (\xEps, 2.50);
+\draw[densely dashed, line width=0.75pt] (\xSub, 0.80) -- (\xSub, 1.35);
+\draw[densely dashed, line width=0.75pt] (\xSub, -0.18) -- (\xSub, 0.20);
+\draw[densely dashed, line width=0.75pt] (\xOAI, -0.18) -- (\xOAI, 0.20);
+
+\node[font=\scriptsize] at (4.65, 3.95) {no deterministic $2^{o(n)}$ known \ (in $\mathsf{RNC}\subseteq\mathsf{RP}$~\cite{MVV87})};
+\node[font=\footnotesize] at (3.35, 2.80) {open};
+\node[fill=okFill, draw=holdsG!65, line width=0.4pt, inner sep=1.7pt, rounded corners=1pt, right, font=\scriptsize] at (\xEps+0.18, 2.80) {$2^{n^\varepsilon}\ (\forall\varepsilon>0)$};
+\node[font=\footnotesize] at (2.15, 1.65) {open};
+\node[fill=okFill, draw=holdsG!65, line width=0.4pt, inner sep=1.7pt, rounded corners=1pt, right, font=\scriptsize] at (\xSub+0.20, 1.65) {$\exp_2(\exp_2(O((\log n)^{3/4})))$};
+\node[font=\footnotesize] at (1.40, 0.50) {open};
+\node[fill=okFill, draw=holdsG!65, line width=0.4pt, inner sep=1.7pt, rounded corners=1pt, right, font=\scriptsize] at (\xOAI+0.20, 0.50) {$\exp_2(\exp_2(O((\log n)^{1/2}\log\log(n+2))))$};
+
+\filldraw[fill=holdsG, draw=black, line width=0.9pt] (\xEps, 2.80) circle (3.3pt);
+\filldraw[fill=holdsG, draw=black, line width=1pt] (\xSub, 1.65) circle (3.6pt);
+\filldraw[fill=holdsG, draw=black, line width=1pt] (\xOAI, 0.50) circle (3.6pt);
+
+\draw[->,>=stealth,thick] (\xP, -0.18) -- (\xMax, -0.18);
+\foreach \x/\lbl in {0.0/$n^{O(1)}$, 1.7/$2^{\mathrm{polylog}(n)}$, 6.7/$2^{n^{\varepsilon}}$, 9.3/$2^{\Theta(n)}$} {
+  \draw (\x, -0.11) -- (\x, -0.25);
+  \node[anchor=base, font=\footnotesize] at (\x, -0.62) {\lbl};
+}
+\draw[decorate,decoration={brace,mirror,amplitude=3.3pt},thick] (2.55,-0.28) -- (4.65,-0.28)
+  node[midway, below=2.5pt, font=\footnotesize] {$2^{n^{o(1)}}$ band};
+
+\fill[holdsG] (1.6, -1.55) rectangle (2.00, -1.27); \draw (1.6, -1.55) rectangle (2.00, -1.27);
+\node[right, font=\scriptsize] at (2.10, -1.41) {holds (deterministic time)};
+\fill[unknownG] (7.2, -1.55) rectangle (7.60, -1.27); \draw (7.2, -1.55) rectangle (7.60, -1.27);
+\node[right, font=\scriptsize] at (7.70, -1.41) {open};
+\end{tikzpicture}
+\caption{Deterministic time complexity of Exact Matching (and polynomially bounded integer-weight and polynomial-order abelian-group perfect matching) on general $n$-vertex graphs (schematic monotone scale, $\expTwo(t)=2^t$, $\log=\log_2$). Green marks proved deterministic time regimes; gray marks open regimes. Before November~2026, deterministic algorithms stopped at $2^{\Theta(n)}$ subset dynamic programming (DP), though $\mathsf{RNC}\subseteq\mathsf{RP}$ has been known since 1987~\cite{MVV87}. Combining Kabanets--Impagliazzo~\cite{KI04} and division-free Pfaffians~\cite{MSV04} with Anthropic's permanent lower bound~\cite{A26} gives $2^{n^\varepsilon}$ for every fixed $\varepsilon>0$ (for Exact Matching and polynomially bounded integer weights); Theorem~\ref{thm:mainA}(a) uniformly sharpens this into the $2^{n^{o(1)}}$ band, together with witness recovery, and extends to arbitrary polynomial-order abelian groups; Theorem~\ref{thm:mainA}(b) (based on OpenAI's bound~\cite{O26}) sharpens the bound further to $\expTwo(\expTwo(O((\log n)^{1/2}\log\log(n+2))))$.}
+\label{fig:before_after}
+\end{figure}
+
+\subsection*{Earlier work}
+For \emph{ordinary} and \emph{minimum-weight} perfect matching, deterministic algorithms have long been known in $\mathsf{P}$ and, more recently, in deterministic quasi-$\mathsf{NC}$ (polylogarithmic parallel depth with $2^{(\log n)^{O(1)}}$ processors), first for bipartite graphs~\cite{FGT16} and then for general graphs~\cite{ST17}. Those techniques isolate an extremal (minimum-weight) face of the matching polytope---essentially finding the single cheapest perfect matching---and do not access intermediate weight slices such as $|M\cap R|=k$ for a perfect matching~$M$, where the target count lies strictly between the minimum and maximum possible.
+
+For Exact Matching and its modular generalization---finding a perfect matching $M$ whose edge-label sum $w(M)$ in a finite abelian group $\Gamma$ equals a prescribed target $\gamma^*\in\Gamma$---deterministic polynomial-time algorithms are known only in restricted settings: for $\Gamma=\Z_2$ (prescribed parity of red edges) on bipartite graphs~\cite{AWZ17} and general graphs~\cite{ESW23}; for \emph{avoiding} a single forbidden residue or coset ($w(M)\neq\gamma^*$) on bipartite~\cite{HIMOS24} and general~\cite{Sil25} graphs; and on restricted graph families such as planar, bounded-genus, bounded-treewidth, and bounded bipartite-independence-number graphs (see~\cite{ESW23} and references therein). On general $n$-vertex graphs, however, no deterministic algorithm running in subexponential time $2^{o(n)}$ was known before November~2026 for Exact Matching, nor even for singleton targets in $\Gamma=\Z_3$ or $\Gamma=\Z_2\times\Z_2$.
+
+On the algebraic side, Kabanets and Impagliazzo~\cite[Theorem~7.7]{KI04} proved that any superpolynomial arithmetic circuit lower bound for the permanent already implies deterministic subexponential time $2^{s^\varepsilon}$ (for every fixed $\varepsilon>0$, with thresholds depending on $\varepsilon$) for PIT on low-degree integer circuits, while exponential lower bounds imply quasi-polynomial ($2^{\poly(\log s)}$) PIT. Combined with the division-free Pfaffian circuits (a matching-counting matrix invariant) of Mahajan, Subramanya, and Vinay~\cite{MSV04}, any superpolynomial permanent lower bound therefore already places Exact Matching and polynomially bounded integer-weight matching in deterministic time $2^{n^\varepsilon}$ for every fixed $\varepsilon>0$. In November~2026, Claude (Anthropic)~\cite[Theorem~1.1]{A26} (with a Lean~4 formalization of this bound) and OpenAI~\cite[Theorem~1.1]{O26} (whose Lean~4 files cover the qualitative superpolynomial statement rather than the explicit rate) posted preprints proving superpolynomial arithmetic circuit lower bounds for the permanent over every field of characteristic other than~$2$: $\mu^{c(\log\mu)^{1/3}}$ gates in~\cite{A26} (explicitly noting in Section~1.2 that the PIT consequences via~\cite{KI04} had not yet been worked out) and $\exp(c_O(\ln\mu)^2/(\ln\ln\mu)^2)$ gates (for a constant $c_O>0$) in~\cite{O26}; neither preprint has yet been refereed.
+
+Building on these bounds, this paper contributes two things: (i)~we work out the quantitative tradeoff explicitly (with a finite-field design, an explicit modulus $2^B$, and exact circuit-model transfer), uniformly sharpening $2^{s^\varepsilon}$ to $2^{s^{o(1)}}=\expTwo(\expTwo(K(\log s)^{3/4}))$ based on~\cite{A26} (or independently~\cite{O26}) and to $\expTwo(\expTwo(K''(\log s)^{1/2}\log\log(s+2)))$ based on~\cite{O26} (for constants $K,K''>0$), sitting strictly between the two benchmark regimes of~\cite[Theorem~7.7]{KI04}; and (ii)~we give a unified division-free Pfaffian reduction over the integral group ring $\Z[\Gamma]$ that avoids factorial-sized interpolation multipliers and handles Exact Matching (with witness recovery), bounded integer weights, and arbitrary polynomial-order finite abelian groups $\Gamma$ in deterministic time $2^{n^{o(1)}}$. These derandomization results lie in algebraic and combinatorial complexity; they do not bear on $\mathsf{P}$ versus $\mathsf{NP}$.
+
+\subsection*{Main results and circuit models}
+Throughout the paper, all logarithms are to base~$2$ ($\log:=\log_2$), $\expTwo(t):=2^t$, and $\exp(t):=e^t$. Following~\cite[Section~2.3]{KI04}, an \emph{arithmetic circuit over $\Z$} has input variables, integer constants written in binary, and binary gates $+$, $-$, and $\times$; its \emph{encoding length} is the total number of bits required to specify the circuit, which bounds both its number of gates and the total bit-length of all integer constants inside the circuit. (Bounding gate count alone would allow a constant-size circuit to hide arbitrarily large constants that no subexponential algorithm could even read.) Following~\cite[Section~1.3]{A26}, an \emph{arithmetic circuit over $\Q$} is a finite list of formal polynomials in $\Q[x_1,\dots,x_m]$ where each entry is a variable, an arbitrary rational constant $a\in\Q$, or the sum or product of two earlier entries; its \emph{size} is the number of entries (gates), with each constant counted as one gate regardless of bit-length. For $\mu\ge 1$, let $\PERM_\mu(X)=\sum_{\sigma\in S_\mu}\prod_{i=1}^\mu X_{i,\sigma(i)}$ be the $\mu\times\mu$ \emph{permanent} polynomial in $\mu^2$ variables---the signless counterpart of the determinant.
+
+Our headline deterministic algorithms for Exact Matching, its weighted and abelian-group generalizations, and low-degree integer PIT are summarized in Theorem~\ref{thm:mainA}, which follows directly from our general quantitative derandomization results (Theorems~\ref{thm:pit} and~\ref{thm:exact}) combined with the November~2026 permanent lower bounds~\cite{A26,O26}.
+
+\needspace{16\baselineskip}
+\begin{maintheorem}[Deterministic Exact Matching and PIT in $2^{n^{o(1)}}$ time]\label{thm:mainA}
+There exist universal constants $K,K',K'',K'''>0$, and for every constant $C>0$ constants $K'_C,K'''_C>0$, such that:
+\begin{enumerate}
+\item[\textup{(a)}] \emph{Based on Anthropic's bound~\cite[Theorem~1.1]{A26} (or independently OpenAI's~\cite[Theorem~1.1]{O26}):}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Low-degree integer PIT---deciding whether an arithmetic circuit over $\Z$ of encoding length at most $s\ge 2$ computing a polynomial of total degree and coefficient bit-length at most $s$ is identically zero---runs in deterministic time $\expTwo(\expTwo(K(\log s)^{3/4}))=2^{s^{o(1)}}$.
+\item On every graph $G$ on $n\ge 2$ vertices, Exact Matching (decision and witness recovery) runs in deterministic time $\expTwo(\expTwo(K'(\log n)^{3/4}))=2^{n^{o(1)}}$, and finding a perfect matching of prescribed total integer weight (for edge weights in $[-W,W]$ with $W\le n^C$) or of prescribed label sum in any finite abelian group $\Gamma$ with $|\Gamma|\le n^C$ runs in deterministic time $\expTwo(\expTwo(K'_C(\log n)^{3/4}))=2^{n^{o(1)}}$.
+\end{itemize}
+\item[\textup{(b)}] \emph{Based on OpenAI's bound~\cite[Theorem~1.1]{O26}:} the deterministic running time sharpens to
+\[
+\expTwo\bigl(\expTwo(K''(\log s)^{1/2}\log\log(s+2))\bigr)
+\]
+for low-degree integer PIT, to $\expTwo(\expTwo(K'''(\log n)^{1/2}\log\log(n+2)))$ for Exact Matching, and to $\expTwo(\expTwo(K'''_C(\log n)^{1/2}\log\log(n+2)))$ for the bounded-weight ($W\le n^C$) and abelian-group ($|\Gamma|\le n^C$) variants.
+\end{enumerate}
+\end{maintheorem}
+
+Part~\textup{(a)} of Theorem~\ref{thm:mainA} is proved below as Corollary~\ref{cor:a26} (and, via~\cite{O26}, in the paragraph following it), and Part~\textup{(b)} as Remark~\ref{rem:o26}. To expose the exact quantitative dependence on the permanent lower bound cleanly, we write $\mathsf{H}(c)$ for the following permanent lower-bound property:
+
+\medskip\noindent\textbf{Permanent lower bound $\mathsf{H}(c)$.}
+\emph{For a constant $c>0$, there exists an integer $\mu_0\ge 1$ such that for every integer $\mu\ge\mu_0$, every arithmetic circuit over $\Q$ computing $\PERM_\mu$ has strictly more than $\mu^{c(\log\mu)^{1/3}}$ gates.}
+
+\medskip
+Theorem~1.1 of~\cite{A26} proves $\mathsf{H}(c)$ for an absolute constant $c>0$ over every field of characteristic other than~$2$, in particular over~$\Q$; Theorem~1.1 of~\cite{O26} independently proves an even stronger lower bound that implies $\mathsf{H}(c)$ for every $c>0$. Our two core technical theorems establish the general quantitative tradeoff and group-ring Pfaffian reduction from $\mathsf{H}(c)$.
+
+\begin{theorem}[Quantitative PIT over $\Z$]\label{thm:pit}
+Assume $\mathsf{H}(c)$ for some $c>0$. There is a constant $K>0$ (depending only on $c$ and $\mu_0$) and a deterministic algorithm that, given an integer $s\ge 2$ and an arithmetic circuit $C$ over $\Z$ of encoding length at most $s$ computing a polynomial $f$ of total degree at most $s$ whose coefficients have bit-length at most $s$, decides whether $f\equiv 0$ in time $\expTwo(\expTwo(K(\log s)^{3/4}))$.
+\end{theorem}
+
+Note that $\expTwo(\expTwo(K(\log s)^{3/4}))=2^{s^{K/(\log s)^{1/4}}}=2^{s^{o(1)}}$.
+
+\begin{theorem}[Exact Matching, bounded integer weights, and abelian group labels]\label{thm:exact}
+Assume $\mathsf{H}(c)$ for some $c>0$. There is a constant $K'>0$ (depending only on $c$ and $\mu_0$), and for every constant $C>0$ a constant $K'_C>0$ (depending only on $c$, $\mu_0$, and $C$), such that the following hold on every graph $G$ on $n\ge 2$ vertices:
+\begin{enumerate}
+\item[\textup{(a)}] \emph{Exact Matching.} Given a set $R\subseteq E(G)$ of red edges and an integer $k\in\{0,\dots,\lfloor n/2\rfloor\}$ (with out-of-range binary targets rejected immediately by a length check), one can decide whether $G$ has a perfect matching with exactly $k$ red edges, and output one if it exists, in deterministic time $\expTwo(\expTwo(K'(\log n)^{3/4}))=2^{n^{o(1)}}$.
+\item[\textup{(b)}] \emph{Bounded integer weights.} Given integer edge weights $w:E(G)\to[-W,W]$ ($W\in\Z_{\ge 0}$) and a target $k\in\Z$ with $|k|\le \lfloor n/2\rfloor W$ (out-of-range targets rejected immediately), one can decide whether $G$ has a perfect matching of total weight $k$, and output one if it exists, in deterministic time $\expTwo(\expTwo(K'(\log(n+W))^{3/4}))$; in particular, in time $\expTwo(\expTwo(K'_C(\log n)^{3/4}))=2^{n^{o(1)}}$ whenever $W\le n^C$.
+\item[\textup{(c)}] \emph{Finite abelian group labels.} Given a finite abelian group $\Gamma=\Z_{q_1}\times\cdots\times\Z_{q_r}$ (specified by cyclic orders $q_1,\dots,q_r\ge 2$, or $r=1,q_1=1$ for the trivial group $|\Gamma|=1$), edge labels $w:E(G)\to\Gamma$, and a target $\gamma^*\in\Gamma$, one can decide whether $G$ has a perfect matching with label sum $\gamma^*$, and output one if it exists, in deterministic time $\expTwo(\expTwo(K'(\log(n+|\Gamma|))^{3/4}))$; in particular, in time $\expTwo(\expTwo(K'_C(\log n)^{3/4}))=2^{n^{o(1)}}$ whenever $|\Gamma|\le n^C$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:a26}
+By Theorem~1.1 of~\cite{A26} over~$\Q$, the permanent lower bound $\mathsf{H}(c)$ holds for some $c>0$. Hence Theorems~\ref{thm:pit} and~\ref{thm:exact} establish Part~\textup{(a)} of Theorem~\ref{thm:mainA}: low-degree integer PIT, Exact Matching, polynomially bounded integer-weight matching, and polynomial-order finite abelian-group matching on general graphs are all solvable in deterministic time $2^{n^{o(1)}}$ (with $n=s$ in Theorem~\ref{thm:pit}).
+\end{corollary}
+
+The permanent lower bound $\mathsf{H}(c)$ also follows independently from~\cite[Theorem~1.1]{O26}: every arithmetic circuit over $\Q$ in the sense above is an exact circuit of no larger size in the model of~\cite{O26} (where variables and scalars are free). By~\cite[Theorem~1.1]{O26}, there exist $c_O>0$ and a threshold $N_0(0)\ge 1$ such that for all $\mu\ge N_0(0)$, every such circuit computing $\PERM_\mu$ has at least $\exp(c_O(\ln\mu)^2/(\ln\ln\mu)^2)$ gates. For $\mu\ge\max(3,N_0(0))$, we have $\ln\mu=(\ln 2)\log\mu$ and $0<\ln\ln\mu=\ln((\ln 2)\log\mu)<\ln\log\mu=(\ln 2)\log\log\mu$, so the base-$2$ exponent $c_O(\ln\mu)^2/((\ln 2)(\ln\ln\mu)^2)$ exceeds $c_O(\log\mu)^2/(\log\log\mu)^2$, which outgrows $\log(\mu^{c(\log\mu)^{1/3}})=c(\log\mu)^{4/3}$ for every $c>0$ and all sufficiently large~$\mu$. The sharper running time of Theorem~\ref{thm:mainA}(b) from~\cite[Theorem~1.1]{O26} is derived in Remark~\ref{rem:o26} at the end of Section~3, once the proofs of Theorems~\ref{thm:pit} and~\ref{thm:exact} are in place.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Problem ($n$ vertices / length $s$) & Before Nov.\ 2026 & KI\,\cite{KI04}+Pfaff.\,\cite{MSV04}+\cite{A26} & This paper + Anthropic \cite{A26} & Randomized \\
+\midrule
+Exact Matching ($|M\cap R|=k$, \cite{PY82}) & $2^{\Theta(n)}$ & $2^{n^\varepsilon}\ (\forall\varepsilon>0)$ & $\expTwo(\expTwo(K'(\log n)^{3/4}))$ & $\mathsf{RNC}$~\cite{MVV87} \\
+Exact-weight ($|w(e)|\le n^C$) & $2^{\Theta(n)}$ & $2^{n^\varepsilon}\ (\forall\varepsilon>0)$ & $\expTwo(\expTwo(K'_C(\log n)^{3/4}))$ & $\mathsf{RNC}$~\cite{MVV87,CGM92} \\
+Abelian-group ($3\le|\Gamma|\le n^C$) & $2^{\Theta(n)}$ & --- & $\expTwo(\expTwo(K'_C(\log n)^{3/4}))$ & $\mathsf{RNC}/\mathsf{RP}$ (Prop.~\ref{prop:pfaffian}) \\
+Low-degree int.\ PIT (length $\le s$) & $2^{O(s)}$ (simplex) & $2^{s^\varepsilon}\ (\forall\varepsilon>0)$ & $\expTwo(\expTwo(K(\log s)^{3/4}))$ & $\mathsf{coRP}$ (see~\cite{KI04}) \\
+\bottomrule
+\end{tabular}
+\caption{Before-and-after summary for general graphs and low-degree integer circuits. Every entry in column~4 lies in $2^{n^{o(1)}}$ ($2^{s^{o(1)}}$ for PIT) and sharpens via~\cite{O26} to $\expTwo(\expTwo(O((\log N)^{1/2}\log\log(N+2))))$ ($N=n$; $N=s$ for PIT; Theorem~\ref{thm:mainA}(b), Remark~\ref{rem:o26}). Before November~2026, deterministic bounds stopped at $2^{\Theta(n)}$ subset DP on general graphs and evaluation on the integer simplex $\Delta_s=\{a\in\Z_{\ge 0}^s:\sum_i a_i\le s\}$ of size $\binom{2s}{s}\le 4^s$ for degree-$\le s$ PIT; combining~\cite[Theorem~7.7(i)]{KI04} and~\cite{MSV04} with~\cite{A26} gives $2^{n^\varepsilon}$ (for each fixed $\varepsilon>0$). Among polynomial-order abelian groups ($|\Gamma|\le n^C$), cyclic and bounded-rank groups reduce to Row~2, whereas unbounded rank (such as $\Gamma=\Z_2^{\lfloor\log n\rfloor}$) blows up naive Kronecker integer-weight encoding (packing group coordinates into a single integer) to $n^{\Theta(\log n)}$; combining Proposition~\ref{prop:pfaffian} with~\cite[Theorem~7.7(i)]{KI04} gives $2^{n^\varepsilon}$, while Theorem~\ref{thm:exact}(c) gives $2^{n^{o(1)}}$. For $\Gamma=\Z_2$ parity~\cite{ESW23} and avoiding one forbidden residue/coset~\cite{Sil25}, deterministic polynomial time was already known. In Row~3, decision lies in $\mathsf{RNC}$ via Proposition~\ref{prop:pfaffian} (balanced-tree convolutions modulo a prime $p\in(n,2n]$) and Schwartz--Zippel~\cite[Lemma~2.18]{KI04} (for fixed $\Gamma$, also~\cite{MVV87,CGM92}), and witness recovery lies in $\mathsf{RP}$ by self-reduction; Row~4 lies in $\mathsf{coRP}$ by Schwartz--Zippel~\cite[Section~2.4]{KI04}.}
+\label{tab:summary}
+\end{table}
+
+\FloatBarrier
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:pit}}{Theorem 1}: quantitative PIT from \texorpdfstring{$\mathsf{H}(c)$}{H(c)}}
+
+Why does hardness of the permanent derandomize polynomial identity testing? Rather than plugging random inputs into a circuit $C$, we evaluate $C$ on a small deterministic list of pseudorandom tuples generated by applying the permanent to overlapping slices of a short seed; if $C$ computes a nonzero polynomial yet vanishes on every generated tuple, an algebraic factoring step (Kaltofen's algorithm) would turn $C$ into a small circuit for the permanent, contradicting $\mathsf{H}(c)$. Formally, the proof tracks the Nisan--Wigderson generator of Kabanets and Impagliazzo~\cite[Section~7.2]{KI04}, with an explicit finite-field design, an explicit modulus $2^B$ preventing intermediate coefficient blowup, and a direct verification of circuit-model compatibility between~\cite{KI04} and~\cite{A26}.
+
+\begin{lemma}[Explicit polynomial-graph design]\label{lem:design}
+Let $m,n\in\Z_{\ge 1}$ satisfy $\log n < m \le n$ and $n\ge 2$. Let $q=2^r$ be the least power of $2$ with $q\ge m$, and put $l:=mq$. Then $l < 2m^2$, and in deterministic $\poly(n)$ time one can construct sets $S_1,\dots,S_n\subseteq [l]$ such that $|S_i|=m$ for all $i$ and $|S_i\cap S_j|<\log n$ for all $i\neq j$.
+\end{lemma}
+
+\begin{proof}
+Since $q<2m$, we have $l=mq<2m^2$. To construct the finite field $\F_q$ deterministically, test all $2^r=q<2n$ monic polynomials of degree $r$ over $\F_2$ for divisibility by every non-constant polynomial of degree at most $\lfloor r/2\rfloor$; this takes $O(q^{3/2}\poly(\log q))=\poly(n)$ time and yields an irreducible polynomial defining $\F_q$. Fix an arbitrary subset $A\subseteq\F_q$ of size $m$ and identify $[l]$ with $A\times\F_q$. Set $t:=\lceil \log n/\log q\rceil$. Then $q^t\ge n$, and since $q\ge m>\log n\ge 1$ we have $t-1<\log n/\log q\le\log n$. For each univariate polynomial $h\in\F_q[z]$ of degree less than $t$, define its graph $S_h:=\{(u,h(u)):u\in A\}\subseteq A\times\F_q$. Each $S_h$ has size~$m$. Two distinct polynomials $h\neq h'$ of degree $<t$ agree on at most $t-1$ elements of $A$, so $|S_h\cap S_{h'}|\le t-1<\log n$; because $m>\log n>t-1$, distinct polynomials produce distinct sets $S_h$. There are $q^t\ge n$ such polynomials; enumerating the first $n$ in lexicographic order constructs $S_1,\dots,S_n$ in deterministic $\poly(n)$ time.
+\end{proof}
+
+For a family $S_1,\dots,S_n\subseteq[l]$ with $|S_i|=m$ and a polynomial $p\in\Q[x_1,\dots,x_m]$, define the Nisan--Wigderson polynomial map $\NW^p:\Q^l\to\Q^n$ by
+\[
+\NW^p(a):=\bigl(p(a|_{S_1}),\,\dots,\,p(a|_{S_n})\bigr),
+\]
+where $a|_{S_i}\in\Q^m$ lists the coordinates of $a$ indexed by $S_i$ in increasing order.
+
+\begin{lemma}[Reconstruction and circuit-model transfer]\label{lem:ki}
+There exists an absolute constant $\kappa\ge 1$ with the following property. Let $s\ge 2$, let $f\in\Z[y_1,\dots,y_n]$ be a nonzero polynomial of total degree $d_f$ computable by an arithmetic circuit over $\Z$ of encoding length at most $s$, and let $p\in\Z[x_1,\dots,x_m]$ be a nonzero multilinear polynomial of total degree $d_p$ with $n\ge 2$ and $\log n<m\le n$. Let $b$ bound the bit-lengths of all coefficients of $f$ and $p$, and assume $\max(m,n,d_f,d_p,s,b)\le s$. Let $S_1,\dots,S_n\subseteq[l]$ be the sets of Lemma~\ref{lem:design}, and let $S\subseteq\Q$ satisfy $|S|>d_f d_p$. If $f(\NW^p(a))=0$ for every $a\in S^l$, then $p$ is computable by an arithmetic circuit over $\Q$ (in the sense of~\cite[Section~1.3]{A26}) with at most $s^\kappa$ gates.
+\end{lemma}
+
+\begin{proof}
+If $d_p=0$, then $p$ is a nonzero integer constant, computable by a single gate ($1\le s^\kappa$). Assume $d_p\ge 1$. This lemma is then~\cite[Lemma~7.6, pp.~35--36]{KI04} over $\F=\Q$, combined with the model translation into~\cite[Section~1.3]{A26}; we check the exact bit-length and model steps carefully.
+
+Since the formal polynomial $f(\NW^p(x_1,\dots,x_l))\in\Z[x_1,\dots,x_l]$ has total degree at most $d_f d_p<|S|$ and vanishes at every $a\in S^l$, multivariate polynomial nonvanishing~\cite[Lemma~2.18]{KI04} implies the formal identity $f(\NW^p(x))\equiv 0$. Define the hybrid polynomials $g_0(y_1,\dots,y_n):=f(y_1,\dots,y_n)$ and, for $1\le j\le n$,
+\[
+g_j(x_1,\dots,x_l,y_{j+1},\dots,y_n):=f\bigl(p(x|_{S_1}),\dots,p(x|_{S_j}),y_{j+1},\dots,y_n\bigr).
+\]
+Because $g_0\not\equiv 0$ and $g_n\equiv 0$, there is a least index $i\in\{0,\dots,n-1\}$ with $g_i\not\equiv 0$ and $g_{i+1}\equiv 0$ (forcing $d_f\ge 1$). Since $\deg(g_i)\le d_f d_p$, the integer grid $S_0:=\{0,1,\dots,d_f d_p\}$ has size $d_f d_p+1>\deg(g_i)$; hence by~\cite[Lemma~2.18]{KI04} we can fix all variables $x_k$ ($k\notin S_{i+1}$) and $y_{i+2},\dots,y_n$ to integers in $S_0$ so that the resulting polynomial $g(x_1,\dots,x_m,y)$ (reindexing $x|_{S_{i+1}}$ as $x_1,\dots,x_m$ and $y_{i+1}$ as $y$) is nonzero of degree at most $d_f d_p$, while $g(x_1,\dots,x_m,p(x_1,\dots,x_m))\equiv 0$.
+
+For each $j\le i$, Lemma~\ref{lem:design} gives $|S_j\cap S_{i+1}|<\log n$, so the restricted multilinear polynomial $p_j(x_1,\dots,x_m)$ obtained by substituting values from $S_0$ outside $S_{i+1}$ has at most $2^{\log n}=n$ monomials. Because $p$ is multilinear in $m$ variables (at most $2^m$ monomials) of degree $d_p$ with coefficients of magnitude at most $2^b$, each coefficient of $p_j$ has magnitude at most $M_p:=2^{m+b}(d_f d_p)^{d_p}$, of bit-length $O(m+b+d_p\log(d_f d_p+1))=\poly(m,n,d_f,d_p,s,b)$. Substituting these $i\le n$ explicit polynomials and the constants from $S_0$ into the circuit for $f$ yields a circuit over $\Z$ for $g$ of size (including constant bit-lengths) at most $\poly(m,n,d_f,d_p,s,b)$. Moreover, since $f$ has at most $\binom{n+d_f}{d_f}\le(n+1)^{d_f}$ monomials of degree at most $d_f$ with coefficients of magnitude at most $2^b$ and each $p_j$ has at most $n$ monomials with coefficients of magnitude at most $M_p$, every coefficient of $g$ has magnitude at most $(n+1)^{d_f}\cdot 2^b\cdot (n M_p)^{d_f}$, whose bit-length is $O(b+d_f(\log n+m+b+d_p\log(d_f d_p+1)))=\poly(m,n,d_f,d_p,s,b)$. Applying Kaltofen's factoring theorem~\cite{Kal89} via~\cite[Corollary~7.4, p.~34]{KI04} produces a circuit over $\Q$ computing $p$ of size $\poly(m,n,d_f,d_p,s,b)$ (with a universal polynomial independent of the instance; if a nonzero scalar multiple $c(y-p(x))$ is returned, setting $y=0$ and multiplying by $-c^{-1}$ adds at most $2$ gates).
+
+To pass into the circuit model of~\cite[Section~1.3]{A26}, observe three points. First, Corollary~7.4 of~\cite{KI04} outputs a division-free circuit over $\Q$ (and even if divisions occurred, Strassen's division-elimination theorem~\cite{Str73}---see~\cite[Theorem~2.17]{KI04}---replaces them at polynomial overhead by divisions by nonzero constants only). Second, in~\cite[Section~1.3]{A26} every rational constant $a\in\Q$ is a single gate regardless of bit-length, so each subtraction $u-v=u+(-1)\cdot v$ uses at most $3$ gates and each scalar multiplication $c\cdot u$ or constant division $c^{-1}\cdot u$ ($c\in\Q^\times$) uses at most $2$ gates, increasing gate count by at most a factor of~$3$. Third, because $\Q$ is infinite, a circuit computing $p$ functionally on $\Q^m$ computes $p$ as a formal polynomial in $\Q[x_1,\dots,x_m]$~\cite[pp.~12--13]{KI04}. Absorbing the constant factor into the universal polynomial bound gives at most $s^\kappa$ gates whenever $\max(m,n,d_f,d_p,s,b)\le s$ and $s\ge 2$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  node distance=0.45cm and 0.35cm,
+  box/.style={draw=boxEdge, fill=boxFill, rounded corners=2pt, align=center, font=\scriptsize, inner sep=4pt, minimum height=0.98cm},
+  warn/.style={draw=warnEdge, fill=warnFill, rounded corners=2pt, align=center, font=\scriptsize, inner sep=4.5pt, minimum height=1.0cm},
+  arr/.style={-{Stealth[length=4.5pt]}, thick, draw=boxEdge},
+  warr/.style={-{Stealth[length=4.5pt]}, thick, draw=warnEdge}
+]
+\node[box, text width=2.45cm] (in) {Input $s\ge 2$ and\\circuit $C$ over $\Z$\\$\text{len},\deg f,\text{bits}\le s$};
+\node[box, right=of in, text width=3.05cm] (des) {Explicit $\F_q$ design\\$S_1,\dots,S_s\subseteq [l]$\\$l<2\mu^4$, $|S_i\cap S_j|<\log s$};
+\node[box, right=of des, text width=3.05cm] (nw) {Enumerate $a\in S^l$\\compute $\NW^{\PERM_\mu}(a)$\\via Ryser ($2^\mu\poly(s)$)};
+\node[box, right=of nw, text width=3.15cm] (eval) {Evaluate $C$ at\\$\NW^{\PERM_\mu}(a)$ mod $2^B$\\($B=O(s^{3/2}\log s)$)};
+
+\draw[arr] (in) -- (des);
+\draw[arr] (des) -- (nw);
+\draw[arr] (nw) -- (eval);
+
+\node[warn, below=0.50cm of eval, text width=3.15cm] (all0) {All evaluations $=0$\\yet $f\not\equiv 0$};
+\node[warn, left=0.65cm of all0, text width=4.0cm] (hyb) {Hybrid + Kaltofen~\cite{KI04}\\(Lemma~\ref{lem:ki}): $\Q$-circuit for\\$\PERM_\mu$ of size $\le s^\kappa$};
+\node[warn, left=0.65cm of hyb, text width=4.2cm] (con) {Choice of $\mu$ gives\\$s^\kappa\le\mu^{c(\log\mu)^{1/3}}$ ($\mu\ge\mu_0$),\\contradicting $\mathsf{H}(c)$};
+
+\draw[warr] (eval) -- (all0);
+\draw[warr] (all0) -- (hyb);
+\draw[warr] (hyb) -- (con);
+\end{tikzpicture}
+\caption{Architecture of Theorem~\ref{thm:pit}, with $\mu=\max(\mu_0,2^t)=2^{O((\log s)^{3/4})}$ and grid $S=\{0,\dots,s\mu\}$. Top row: the deterministic algorithm runs in time $|S|^l\cdot 2^\mu\cdot\poly(s)\le\expTwo(\expTwo(K(\log s)^{3/4}))$. Bottom row: if $f\not\equiv 0$ escapes the test, Lemma~\ref{lem:ki} contradicts $\mathsf{H}(c)$.}
+\label{fig:pit_pipeline}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pit}]
+Fix the constants $c>0$, $\mu_0\in\Z_{\ge 1}$ from $\mathsf{H}(c)$ and $\kappa\ge 1$ from Lemma~\ref{lem:ki}, and fix the single integer constant $A:=\lceil\kappa/c\rceil\in\Z_{\ge 1}$. Given an integer $s\ge 2$ and an arithmetic circuit $C$ over $\Z$ of encoding length at most $s$ computing $f$ of total degree $d_f\le s$ with coefficients of bit-length at most $s$, each variable referenced by $C$ contributes to its encoding length, so $f$ depends on at most $s$ variables; adding dummy variables, we view $f$ as a polynomial in $n=s$ variables.
+
+Let $L:=\lceil\log s\rceil\in\Z_{\ge 1}$ (the bit-length of $s-1$), let $t\in\Z_{\ge 1}$ be the least integer satisfying $t^4\ge(AL)^3$ (found by exact integer arithmetic in $\poly(\log s)$ time), and define
+\[
+\mu:=\max(\mu_0,\;2^t).
+\]
+Set $m:=\mu^2$ and $p:=\PERM_\mu$, a multilinear polynomial in $m$ variables of degree $d_p=\mu$ with coefficients in $\{0,1\}$ (bit-length $1\le s$). By choice of $\mu$, we have $\mu\ge\mu_0$ and $(\log\mu)^{4/3}\ge t^{4/3}\ge AL\ge(\kappa/c)\log s$, whence
+\begin{equation}\label{eq:lb_vs_skappa}
+\mu^{c(\log\mu)^{1/3}}=\expTwo\bigl(c(\log\mu)^{4/3}\bigr)\ge\expTwo(\kappa\log s)=s^\kappa.
+\end{equation}
+Moreover, $(t-1)^4<(AL)^3$ implies $t<(A(\log s+1))^{3/4}+1\le(A\log s)^{3/4}+A^{3/4}+1$ (since $(u+v)^{3/4}\le u^{3/4}+v^{3/4}$), so $\mu=O(\expTwo((A\log s)^{3/4}))$ and $m=\mu^2=2^{O((\log s)^{3/4})}=s^{o(1)}$. Hence there exists an integer threshold $s_0=s_0(A,\mu_0)\ge 4$ such that for all $s\ge s_0$ we have $\log s<m<s$ and $s\mu+1\le s^2$. (The algorithm is completely uniform, depending only on the three fixed integer constants $A,\mu_0,s_0$.)
+
+\emph{Small inputs ($s<s_0$).} Evaluate $C$ directly on every grid point $a\in\{0,1,\dots,s\}^s$ modulo $2^{B_0}$, where $B_0:=3s+s\lceil\log s\rceil+2$. Since $f$ has at most $\binom{2s}{s}\le 2^{2s}$ monomials of degree at most $s$ and coefficients of magnitude at most $2^s$, at every $a\in\{0,\dots,s\}^s$ we have $|f(a)|\le 2^{2s}\cdot 2^s\cdot s^s=2^{3s+s\log s}<2^{B_0-1}$. Thus $f(a)\equiv 0\pmod{2^{B_0}}$ if and only if $f(a)=0$, and by standard multivariate polynomial nonvanishing on a grid of side $s+1>d_f$, $f\equiv 0$ if and only if all $(s+1)^s$ values vanish. Because $s<s_0$, this takes deterministic $O_{c,\kappa,\mu_0}(1)$ time.
+
+\emph{Large inputs ($s\ge s_0$).} Construct the set system $S_1,\dots,S_s\subseteq[l]$ of Lemma~\ref{lem:design} with $n=s$, $m=\mu^2$, and $l<2m^2=2\mu^4$. Set $S:=\{0,1,\dots,s\mu\}$, so $|S|=s\mu+1>d_f d_p$ and $|S|\le s^2$, and set
+\[
+B:=3s + s\mu\lceil\log(s\mu^2)\rceil + 2 = O(s^{3/2}\log s).
+\]
+The algorithm enumerates every $a\in S^l$. For each $a$:
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item For each $i=1,\dots,s$, compute $v_i:=\PERM_\mu(a|_{S_i})$ (viewing $a|_{S_i}$ as a $\mu\times\mu$ matrix with entries in $\{0,\dots,s\mu\}$) using Ryser's formula~\cite{Rys63}:
+\[
+\PERM_\mu(M)=(-1)^\mu\sum_{T\subseteq[\mu]}(-1)^{|T|}\prod_{r=1}^\mu\sum_{j\in T} M_{r,j},
+\]
+which performs $O(2^\mu\mu^2)$ arithmetic operations on $O(\mu\log(s\mu))$-bit integers, in $2^\mu\poly(\mu,\log s)$ bit operations.
+\item Evaluate the circuit $C$ at $v=(v_1,\dots,v_s)$ modulo $2^B$ (reducing each input $v_i$ and each binary constant of $C$ modulo $2^B$, and carrying out all $+,-,\times$ gates in $\Z/2^B\Z$).
+\end{enumerate}
+Output ``$f\equiv 0$'' if every $a\in S^l$ gives $0\pmod{2^B}$, and ``$f\not\equiv 0$'' otherwise.
+
+\emph{Correctness.} Each coordinate of $v=\NW^{\PERM_\mu}(a)$ satisfies $0\le v_i\le\mu!(s\mu)^\mu\le(s\mu^2)^\mu$. Since $f$ has $s$ variables, degree at most $s$, at most $\binom{2s}{s}\le 2^{2s}$ monomials, and coefficients of magnitude at most $2^s$, we obtain
+\[
+|f(v)|\le 2^{2s}\cdot 2^s\cdot\bigl((s\mu^2)^\mu\bigr)^s = 2^{3s+s\mu\log(s\mu^2)} < 2^{B-1}.
+\]
+Because reduction modulo $2^B$ is a ring homomorphism $\Z\to\Z/2^B\Z$, the evaluation at $v$ equals $f(v)\bmod 2^B$, which is $0$ if and only if $f(v)=0$ (even though intermediate gates of $C$ may compute integers of doubly exponential magnitude, as in~\cite[Theorem~7.7]{KI04}). If $f\equiv 0$, every evaluation is $0$. Conversely, if $f\not\equiv 0$ and every evaluation is $0$, then $f(\NW^{\PERM_\mu}(a))=0$ for all $a\in S^l$. Taking $b:=s$, we have $\max(m,n,d_f,d_p,s,b)\le s$, so Lemma~\ref{lem:ki} gives an arithmetic circuit over $\Q$ computing $\PERM_\mu$ with at most $s^\kappa$ gates. By~\eqref{eq:lb_vs_skappa}, this circuit has at most $\mu^{c(\log\mu)^{1/3}}$ gates with $\mu\ge\mu_0$, contradicting $\mathsf{H}(c)$.
+
+\emph{Running time.} Constructing $S_1,\dots,S_s$ takes $\poly(s)$ time. For each of the $|S|^l\le (s^2)^{2\mu^4}=2^{4\mu^4\log s}$ tuples $a\in S^l$, computing $\NW^{\PERM_\mu}(a)$ and evaluating $C$ modulo $2^B$ takes $s\cdot 2^\mu\poly(s)+\poly(s,B)=2^\mu\poly(s)$ time. Hence the total deterministic time for $s\ge s_0$ is bounded by $2^{4\mu^4\log s+\mu+O(\log s)}$. Since $\mu=O(\expTwo((A\log s)^{3/4}))$, we have
+\[
+4\mu^4\log s+\mu+O(\log s)=O\Bigl(\expTwo\bigl(4A^{3/4}(\log s)^{3/4}+\log\log s\bigr)\Bigr)\le\expTwo\bigl(K(\log s)^{3/4}\bigr)
+\]
+for a constant $K>0$ depending only on $c,\kappa,\mu_0$ (chosen large enough to cover the $O_{c,\kappa,\mu_0}(1)$ time for $s<s_0$ as well). Thus the algorithm runs in deterministic time $\expTwo(\expTwo(K(\log s)^{3/4}))$.
+\end{proof}
+
+\FloatBarrier
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:exact}}{Theorem 2}: Exact Matching and abelian group labels}
+
+How does finding a perfect matching with a prescribed red-edge count or label sum reduce to testing whether a polynomial is identically zero? Assigning each edge $e$ a formal variable $x_e$ tagged by its group label $w(e)$ inside a skew-symmetric matrix turns the Pfaffian into a generating polynomial whose $\gamma^*$-component sums distinct squarefree monomials, one for each valid matching of label sum $\gamma^*$; because distinct matchings yield distinct monomials, no cancellation can occur, so that polynomial is nonzero if and only if a valid matching exists. We unify all three parts of Theorem~\ref{thm:exact} through a single division-free Pfaffian circuit over the integral group ring $\Z[\Gamma]$.
+
+\begin{proposition}[Group-ring Pfaffian circuit]\label{prop:pfaffian}
+Let $G=(\{1,\dots,n\},E)$ be a graph with $n\ge 2$ even, let $\Gamma=\Z_{q_1}\times\cdots\times\Z_{q_r}$ be a finite abelian group (given by cyclic orders $q_1,\dots,q_r\ge 2$, or $r=1,q_1=1$ when $|\Gamma|=1$), let $w:E\to\Gamma$ be an edge labeling, and let $\gamma^*\in\Gamma$. In deterministic $\poly(n,|\Gamma|)$ time one can construct an arithmetic circuit $C_{\gamma^*}$ over $\Z$, using only constants in $\{0,\pm 1\}$, of encoding length $s=\poly(n,|\Gamma|)$, that computes a polynomial $P_{\gamma^*}(x)\in\Z[\{x_e:e\in E\}]$ of total degree at most $n/2$ (homogeneous of degree $n/2$ when nonzero) with all coefficients in $\{-1,0,1\}$ such that $P_{\gamma^*}\not\equiv 0$ if and only if $G$ has a perfect matching $M$ with $\sum_{e\in M}w(e)=\gamma^*$.
+\end{proposition}
+
+\begin{proof}
+Let $A:=\Z[\Gamma]$ be the integral group ring of $\Gamma$, a commutative ring with $\Z$-basis $\{e_\gamma:\gamma\in\Gamma\}$, multiplicative identity $e_0$, and multiplication $e_\alpha e_\beta=e_{\alpha+\beta}$. Introduce one indeterminate $x_e$ for each edge $e\in E$, and form the $n\times n$ skew-symmetric \emph{Tutte matrix} $T$ over $A[x]$ defined for $u<v$ by
+\[
+T_{uv}:=\begin{cases}
+x_e\,e_{w(e)} & \text{if } e=\{u,v\}\in E,\\
+0 & \text{otherwise},
+\end{cases}
+\qquad T_{vu}:=-T_{uv},\qquad T_{uu}:=0.
+\]
+The Pfaffian of a skew-symmetric $n\times n$ matrix of indeterminates is the universal integer polynomial $\Pf(Z)=\sum_{M}\sgn(M)\prod_{\{u,v\}\in M,\,u<v} Z_{uv}$, where the sum runs over all perfect matchings $M$ of the complete graph $K_n$ and $\sgn(M)\in\{\pm 1\}$ is the sign of the matching permutation. Evaluating this universal identity in the commutative ring $A[x]$ gives
+\[
+\Pf(T)=\sum_{M\in\mathcal{M}(G)}\sgn(M)\left(\prod_{e\in M} x_e\right)e_{w(M)}
+=\sum_{\gamma\in\Gamma} P_\gamma(x)\,e_\gamma,
+\]
+where $\mathcal{M}(G)$ is the set of perfect matchings of $G$, $w(M):=\sum_{e\in M}w(e)\in\Gamma$, and
+\[
+P_\gamma(x):=\sum_{\substack{M\in\mathcal{M}(G)\\ w(M)=\gamma}}\sgn(M)\prod_{e\in M} x_e\in\Z[x].
+\]
+Because distinct perfect matchings $M\neq M'$ have distinct edge sets, their squarefree monomials $\prod_{e\in M}x_e$ are pairwise distinct and cannot cancel. Hence every coefficient of $P_{\gamma^*}(x)$ lies in $\{-1,0,1\}$, $P_{\gamma^*}(x)$ has total degree at most $n/2$ (homogeneous of degree $n/2$ when nonzero), and $P_{\gamma^*}\not\equiv 0$ if and only if there exists $M\in\mathcal{M}(G)$ with $w(M)=\gamma^*$.
+
+By Mahajan, Subramanya, and Vinay~\cite{MSV04}, the Pfaffian of an $n\times n$ skew-symmetric matrix has a uniform ($\mathsf{NC}$, hence deterministically $\poly(n)$-time constructible) division-free arithmetic circuit of size $\poly(n)$ using only $+$, $-$, $\times$, and constants $0,\pm 1$. Because it is division-free over $\Z$, it computes the universal formal polynomial $\Pf(Z)\in\Z[Z]$ and therefore evaluates identically to $\Pf(T)$ under the ring homomorphism $\Z[Z]\to A[x]$ sending $Z_{uv}\mapsto T_{uv}$, even though $A=\Z[\Gamma]$ has zero divisors when $|\Gamma|\ge 2$.
+
+We expand this $A[x]$-circuit into a circuit over $\Z[x]$ by representing each element $u=\sum_{\gamma\in\Gamma}u_\gamma(x)\,e_\gamma$ of $A[x]$ as a tuple of $|\Gamma|$ wires $(u_\gamma)_{\gamma\in\Gamma}$:
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item An input entry $T_{uv}=x_e e_{w(e)}$ places $x_e$ on wire $w(e)$ and $0$ on the other $|\Gamma|-1$ wires (and $-x_e$ on wire $w(e)$ for $T_{vu}$).
+\item A scalar constant $c\in\{0,\pm 1\}$ places $c$ on the identity wire $0$ (corresponding to $e_0$) and $0$ on the remaining $|\Gamma|-1$ wires.
+\item An addition $u+v$ (respectively subtraction $u-v$) in $A[x]$ is implemented coordinatewise by $|\Gamma|$ additions (respectively subtractions) in $\Z[x]$.
+\item A multiplication $u\cdot v$ in $A[x]$ is convolution over $\Gamma$, $(u\cdot v)_\gamma=\sum_{\alpha+\beta=\gamma} u_\alpha v_\beta$, which uses $|\Gamma|^2$ multiplications and $|\Gamma|(|\Gamma|-1)$ additions in $\Z[x]$ (arranged as a balanced binary addition tree of depth $\lceil\log|\Gamma|\rceil$, preserving $\mathsf{NC}$ depth when $|\Gamma|\le n^C$).
+\end{itemize}
+Because $q_1,\dots,q_r\ge 2$ (or $r=1,q_1=1$), we have $r\le\max(1,\log|\Gamma|)$, so every group element has bit-length $O(\log(|\Gamma|+1))$ and enumerating all $|\Gamma|=\prod_{i=1}^r q_i$ elements and their group sums $\alpha+\beta$ takes $\poly(|\Gamma|)$ time. Selecting the output wire indexed by $\gamma^*$ yields the desired circuit $C_{\gamma^*}$ over $\Z$ with constants in $\{0,\pm 1\}$, gate count $O(|\Gamma|^2\poly(n))$, and encoding length $s=O(|\Gamma|^2\log(|\Gamma|+1)\poly(n))=\poly(n,|\Gamma|)$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  inb/.style={draw=boxEdge, fill=boxFill, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3.5pt, text width=3.45cm},
+  midb/.style={draw=okEdge, fill=okFill, rounded corners=2pt, align=center, font=\scriptsize, inner sep=4pt, text width=4.2cm},
+  arr/.style={-{Stealth[length=4.5pt]}, thick, draw=boxEdge}
+]
+\node[inb] (em) {Exact Matching\\$\Gamma=\Z_{n/2+1}$, $w=\mathbf{1}_R$};
+\node[inb, below=0.18cm of em] (wt) {Integer weights $|w|\le W$\\$\Gamma=\Z_{nW+1}$, shift $+W$};
+\node[inb, below=0.18cm of wt] (gp) {Abelian group $\Gamma$\\$|\Gamma|\le n^{O(1)}$};
+
+\node[midb, right=0.55cm of wt] (pf) {Tutte matrix $T$ over $\Z[\Gamma][x]$;\\division-free~\cite{MSV04} Pfaffian circuit\\expanded to $|\Gamma|$ wires per gate\\(all constants in $\{0,\pm 1\}$)};
+\node[midb, right=0.55cm of pf] (pit) {Theorem~\ref{thm:pit} PIT oracle on $C_{\gamma^*}$\\(decision) + edge-deletion\\self-reduction ($\le n^2$ calls)\\$\Longrightarrow$ witness matching $M$};
+
+\draw[arr] (em.east) -- ([yshift=7pt]pf.west);
+\draw[arr] (wt.east) -- (pf.west);
+\draw[arr] (gp.east) -- ([yshift=-7pt]pf.west);
+\draw[arr] (pf.east) -- (pit.west);
+\end{tikzpicture}
+\caption{Unified proof of Theorem~\ref{thm:exact}. Exact Matching (with indicator label $w=\mathbf{1}_R$) and polynomially bounded integer weights embed directly into cyclic groups $\Z_{n/2+1}$ and $\Z_{nW+1}$, allowing Proposition~\ref{prop:pfaffian} to produce a $\{0,\pm 1\}$-constant circuit for $P_{\gamma^*}(x)$ in all three cases.}
+\label{fig:pfaffian_reduction}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:exact}]
+If $n$ is odd, $G$ has no perfect matching and we immediately output ``no.'' Assume henceforth that $n\ge 2$ is even.
+
+\emph{Part~\textup{(c)} (Finite abelian group labels).} Construct the circuit $C_{\gamma^*}$ of Proposition~\ref{prop:pfaffian} in deterministic $\poly(n,|\Gamma|)$ time, and let $s\ge\max(n,2)$ bound its encoding length ($s=\poly(n,|\Gamma|)$), which also bounds its degree $n/2$ and coefficient bit-length~$1$. Applying Theorem~\ref{thm:pit} to $(s,C_{\gamma^*})$ decides whether $P_{\gamma^*}\not\equiv 0$---and hence whether $G$ has a perfect matching of label sum $\gamma^*$---in total deterministic time
+\[
+\poly(n,|\Gamma|)+\expTwo\bigl(\expTwo(K(\log s)^{3/4})\bigr)\le\expTwo\bigl(\expTwo(K_1(\log(n+|\Gamma|))^{3/4})\bigr),
+\]
+for a constant $K_1>0$ absorbing both $\log s=O(\log(n+|\Gamma|))$ and the $\poly(n,|\Gamma|)$ circuit-construction time.
+
+To recover a witness matching when the decision answer is ``yes,'' initialize $H:=G$ and iterate once over all edges $e\in E(G)$: test whether $H\setminus\{e\}$ still has a perfect matching of label sum $\gamma^*$; if so, update $H\leftarrow H\setminus\{e\}$, and otherwise retain $e$. By induction, $H$ always contains at least one valid perfect matching $M$. When the loop terminates, we claim $E(H)=M$. Indeed, if some edge $e\in E(H)\setminus M$ remained, then at the step when $e$ was tested, the current graph $H'\supseteq H$ contained $M$, which avoids $e$; thus $H'\setminus\{e\}$ admitted the valid matching $M$ and $e$ would have been deleted, a contradiction. Hence the final edge set $E(H)$ is a valid perfect matching with label sum $\gamma^*$. This self-reduction makes at most $|E|+1\le n^2$ calls to the decision procedure, and multiplying by $n^2$ is absorbed into a slightly larger constant $K_2>K_1$, giving time at most $\expTwo(\expTwo(K_2(\log(n+|\Gamma|))^{3/4}))$.
+
+\emph{Part~\textup{(a)} (Exact Matching).} If $k<0$ or $k>n/2$, output ``no.'' Otherwise apply part~(c) with the cyclic group $\Gamma:=\Z_{n/2+1}$ ($|\Gamma|=n/2+1\ge 2$), labels $w(e):=1$ for $e\in R$ and $w(e):=0$ for $e\notin R$, and target $\gamma^*:=k\bmod(n/2+1)$. Since every perfect matching $M$ has $n/2$ edges, its red-edge count $|M\cap R|$ lies in $\{0,1,\dots,n/2\}$, so $|M\cap R|=k$ if and only if $w(M)=\gamma^*$ in $\Z_{n/2+1}$. Moreover, $n+(n/2+1)\le n^2$ for all $n\ge 2$, so $\log(n+|\Gamma|)\le 2\log n$.
+
+\emph{Part~\textup{(b)} (Bounded integer weights).} Reject immediately by a binary length check if $|k|>(n/2)W$. Otherwise shift every edge weight to $w'(e):=w(e)+W\in\{0,1,\dots,2W\}$ and shift the target to $k':=k+(n/2)W\in\{0,1,\dots,nW\}$, and apply part~(c) with $\Gamma:=\Z_{nW+1}$ ($|\Gamma|=nW+1$) and target $\gamma^*:=k'\bmod(nW+1)$. Every perfect matching $M$ satisfies $0\le w'(M)\le (n/2)(2W)=nW$, so $w(M)=k$ if and only if $w'(M)=k'$, which holds if and only if $w'(M)\equiv\gamma^*\pmod{nW+1}$. Since $n+(nW+1)\le(n+W)^2$ for all $n\ge 2$ and $W\ge 0$, we have $\log(n+|\Gamma|)\le 2\log(n+W)$.
+
+Choosing a constant $K'>2^{3/4}K_2$ sufficiently large (absorbing also the $\poly(n)$ and $\poly(n,\log(W+2))$ preprocessing overhead of parts~(a) and~(b)) yields the stated uniform bound for all three parts~(a)--(c); whenever $W\le n^C$ or $|\Gamma|\le n^C$, $\log(n+W)$ and $\log(n+|\Gamma|)$ are $O_C(\log n)$, yielding $\expTwo(\expTwo(K'_C(\log n)^{3/4}))=2^{n^{o(1)}}$.
+\end{proof}
+
+\begin{remark}[Stronger permanent lower bounds and derivation of Theorem~\ref{thm:mainA}(b)]\label{rem:o26}
+Using the stronger bound of~\cite[Theorem~1.1]{O26} in place of $\mathsf{H}(c)$---namely, for some constant $c_O>0$ and all $\mu\ge N_0(0)$, every exact (ordinary, non-border) arithmetic circuit over $\Q$ computing $\PERM_\mu$ has at least $\exp(c_O(\ln\mu)^2/(\ln\ln\mu)^2)$ gates---improves the deterministic running time as follows. For every $\mu\ge 3$, we have $\ln\mu=(\ln 2)\log\mu$, and therefore $0<\ln\ln\mu=\ln((\ln 2)\log\mu)<\ln\log\mu=(\ln 2)\log\log\mu$, whence
+\[
+\log\exp\!\Bigl(\frac{c_O(\ln\mu)^2}{(\ln\ln\mu)^2}\Bigr)
+=\frac{c_O(\ln 2)(\log\mu)^2}{(\ln\ln\mu)^2}
+>\frac{c_O}{\ln 2}\cdot\frac{(\log\mu)^2}{(\log\log\mu)^2}
+>c_O\,\frac{(\log\mu)^2}{(\log\log\mu)^2}.
+\]
+Moreover, every circuit of size $\le s^\kappa$ from Lemma~\ref{lem:ki} (with universal reconstruction exponent $\kappa\ge 1$) is an exact arithmetic circuit of size $\le s^\kappa$ in the model of~\cite{O26} (where variables and scalars are free). Set $C_1:=\max(4,\lceil\sqrt{\kappa/c_O}\rceil)$, $L:=\lceil\log s\rceil$, $D:=\lceil\log\log(s+2)\rceil\ge 1$, let $t\ge 4$ be the least integer with $t^2\ge C_1^2 L D^2$, and set $\mu:=\max(N_0(0),\,2^t)$. Since $t\le C_1 L^{1/2}D+1=O((\log s)^{1/2}\log\log(s+2))$, we have $\log t\le\frac{1}{2}\log\log s+\log\log\log s+O(1)$, so there exists a threshold $s_1=s_1(c_O,\kappa,N_0(0))\ge 4$ such that for all $s\ge s_1$ we have $2^t\ge N_0(0)$ (hence $\log\mu=t$), $\log t\le\log\log(s+2)\le D$, $\log s<m=\mu^2<s$, and $s\mu+1\le s^2$. For every $s\ge s_1$,
+\[
+\frac{c_O(\log\mu)^2}{(\log\log\mu)^2}
+=\frac{c_O\,t^2}{(\log t)^2}
+\ge\frac{c_O\,C_1^2 L D^2}{D^2}
+=c_O\,C_1^2 L
+\ge\kappa\log s,
+\]
+so $\exp(c_O(\ln\mu)^2/(\ln\ln\mu)^2)>\expTwo(c_O(\log\mu)^2/(\log\log\mu)^2)\ge s^\kappa$, supplying the exact analogue of~\eqref{eq:lb_vs_skappa}. Handling $s<s_1$ by the brute-force grid check in $O(1)$ time and $s\ge s_1$ by the same algorithm as in the proof of Theorem~\ref{thm:pit} (with total time $2^{4\mu^4\log s+\mu+O(\log s)}$) yields deterministic time $\expTwo(\expTwo(K''(\log s)^{1/2}\log\log(s+2)))$ for PIT (all $s\ge 2$) and $\expTwo(\expTwo(K'''(\log N)^{1/2}\log\log(N+2)))$ in Theorem~\ref{thm:exact}, where $N=n$ in~(a), $N=n+W$ in~(b), and $N=n+|\Gamma|$ in~(c). Whenever $W\le n^C$ or $|\Gamma|\le n^C$, this specializes to $\expTwo(\expTwo(K'''_C(\log n)^{1/2}\log\log(n+2)))$, establishing Part~\textup{(b)} of Theorem~\ref{thm:mainA}. The $+2$ shift in $s+2$ and $N+2$ prevents the degeneracy $\log\log 2=0$ at $s=2$ or $N=2$. Because the Lean~4 files of~\cite{A26} formalize $\mathsf{H}(c)$ in full whereas those of~\cite{O26} formalize the qualitative superpolynomial statement rather than the explicit $(\ln\mu)^2/(\ln\ln\mu)^2$ rate, we state Theorems~\ref{thm:pit} and~\ref{thm:exact} directly in terms of $\mathsf{H}(c)$.
+\end{remark}
+
+\begin{remark}[Alternative interpolation proof for Theorem~\ref{thm:exact}(a) and~(b)]
+For Exact Matching and bounded integer weights, one can alternatively define $T_{uv}=x_e y^{w'(e)}$ over $\Z[x,y]$ (forming $j^{w'(e)}$ by repeated squaring) and recover $D\cdot P_{k'}(x)$ with $D=(nW)!$ by Lagrange interpolation of $\Pf(T)|_{y=j}$ at $j=0,1,\dots,nW$, yielding circuits with $O(nW\log(nW+2))$-bit integer multipliers. The group-ring reduction above avoids factorials altogether, keeps all circuit constants in $\{0,\pm 1\}$, and handles arbitrary polynomial-order finite abelian groups in the same framework.
+\end{remark}
+
+\section*{Discussion}
+
+Theorems~\ref{thm:pit} and~\ref{thm:exact} sharpen the $2^{n^\varepsilon}$ bounds (for each fixed $\varepsilon>0$), which~\cite[Theorem~7.7(i)]{KI04} and~\cite{MSV04} yield from~\cite{A26}, uniformly into the $2^{n^{o(1)}}$ band, and extend deterministic subexponential algorithms, via the group-ring Pfaffian construction, to arbitrary polynomial-order finite abelian groups (Theorem~\ref{thm:mainA}).
+
+How far deterministic time can be pushed beyond $2^{n^{o(1)}}$ depends both on stronger permanent lower bounds and on new derandomization ideas. Proving an exponential permanent lower bound $2^{\mu^{\Omega(1)}}$ would place low-degree integer PIT and Exact Matching in deterministic quasi-polynomial time $2^{\poly(\log n)}$ via~\cite[Theorem~7.7(ii)]{KI04}, whereas placing Exact Matching in deterministic $\mathsf{P}$ (even for $\Gamma=\Z_3$ or on bipartite graphs) remains open and appears to lie beyond black-box Nisan--Wigderson derandomization~\cite[Section~7.3, p.~38]{KI04}. Formalizing the full quantitative $\exp(c_O(\ln\mu)^2/(\ln\ln\mu)^2)$ rate of~\cite{O26} in Lean~4 would also put the sharper bound of Theorem~\ref{thm:mainA}(b) on the same machine-checked footing as $\mathsf{H}(c)$.
+
+Finally, Proposition~\ref{prop:pfaffian} relies on commutativity of $\Z[\Gamma]$ so that the division-free Pfaffian circuit evaluates validly over $\Z[\Gamma][x]$, and requires $|\Gamma|$ (or $W$) to be polynomially bounded so that the expanded circuit has polynomial encoding length. Extending deterministic subexponential algorithms to non-abelian group labels, or to binary-encoded edge weights $W=2^{\Omega(n)}$ (where even randomized polynomial time remains unknown for Exact Matching), remains open.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author in a continuous critical dialogue, variously with Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author takes full responsibility for the paper.
+
+{\footnotesize\raggedright
+\begin{thebibliography}{19}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+
+\bibitem{AWZ17}
+S.~Artmann, R.~Weismantel, and R.~Zenklusen, \emph{A strongly polynomial algorithm for bimodular integer linear programming}, Proc.\ 49th ACM Symposium on Theory of Computing (STOC), 2017, 1206--1219, \url{https://doi.org/10.1145/3055399.3055473}
+
+\bibitem{CGM92}
+P.~M.~Camerini, G.~Galbiati, and F.~Maffioli, \emph{Random pseudo-polynomial algorithms for exact matroid problems}, J.\ Algorithms \textbf{13} (1992), 258--273, \url{https://doi.org/10.1016/0196-6774(92)90018-8}
+
+\bibitem{A26}
+Claude (Anthropic), \emph{$\mathrm{VP}\neq\mathrm{VNP}$ over every field}, preprint and Lean~4 formalization, November 23, 2026, \url{https://hexagonmath.org/2611.00954} and \url{https://github.com/anthropics/formal-math/tree/main/vp-vnp}
+
+\bibitem{ESW23}
+N.~El~Maalouly, R.~Steiner, and L.~Wulf, \emph{Exact matching: correct parity and FPT parameterized by independence number}, 34th International Symposium on Algorithms and Computation (ISAAC 2023), LIPIcs \textbf{283}, 28:1--28:18, \url{https://doi.org/10.4230/LIPIcs.ISAAC.2023.28}
+
+\bibitem{FGT16}
+S.~Fenner, R.~Gurjar, and T.~Thierauf, \emph{Bipartite perfect matching is in quasi-NC}, Proc.\ 48th ACM Symposium on Theory of Computing (STOC), 2016, 754--763; journal version in SIAM J.\ Comput.\ \textbf{50} (2021), STOC16-218--STOC16-235, \url{https://doi.org/10.1137/16M1097870}
+
+\bibitem{HIMOS24}
+F.~H\"orsch, A.~Imolay, R.~Mizutani, T.~Oki, and T.~Schwarcz, \emph{Problems on group-labeled matroid bases}, 51st International Colloquium on Automata, Languages, and Programming (ICALP 2024), LIPIcs \textbf{297}, 86:1--86:20, \url{https://doi.org/10.4230/LIPIcs.ICALP.2024.86}
+
+\bibitem{KI04}
+V.~Kabanets and R.~Impagliazzo, \emph{Derandomizing polynomial identity tests means proving circuit lower bounds}, Comput.\ Complexity \textbf{13} (2004), 1--46, \url{https://doi.org/10.1007/s00037-004-0182-6}
+
+\bibitem{Kal89}
+E.~Kaltofen, \emph{Factorization of polynomials given by straight-line programs}, in \emph{Randomness and Computation} (S.~Micali, ed.), Adv.\ Comput.\ Res.\ \textbf{5}, JAI Press, 1989, 375--412.
+
+\bibitem{MSV04}
+M.~Mahajan, P.~R.~Subramanya, and V.~Vinay, \emph{The combinatorial approach yields an NC algorithm for computing Pfaffians}, Discrete Appl.\ Math.\ \textbf{143} (2004), 1--16, \url{https://doi.org/10.1016/j.dam.2003.12.001}
+
+\bibitem{MVV87}
+K.~Mulmuley, U.~V.~Vazirani, and V.~V.~Vazirani, \emph{Matching is as easy as matrix inversion}, Combinatorica \textbf{7} (1987), 105--113, \url{https://doi.org/10.1007/BF02579206}
+
+\bibitem{O26}
+OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, preprint and Lean~4 formalization, November 24, 2026, \url{https://github.com/openai/math/tree/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026}
+
+\bibitem{PY82}
+C.~H.~Papadimitriou and M.~Yannakakis, \emph{The complexity of restricted spanning tree problems}, J.\ Assoc.\ Comput.\ Mach.\ \textbf{29} (1982), 285--309, \url{https://doi.org/10.1145/322307.322309}
+
+\bibitem{Rys63}
+H.~J.~Ryser, \emph{Combinatorial Mathematics}, Carus Mathematical Monographs \textbf{14}, Mathematical Association of America, 1963.
+
+\bibitem{Sax14}
+N.~Saxena, \emph{Progress on polynomial identity testing---II}, in \emph{Perspectives in Computational Complexity} (M.~Agrawal and V.~Arvind, eds.), Progr.\ Comput.\ Sci.\ Appl.\ Logic \textbf{26}, Birkh\"auser/Springer, 2014, 131--146, \url{https://doi.org/10.1007/978-3-319-05446-9_7}
+
+\bibitem{SY10}
+A.~Shpilka and A.~Yehudayoff, \emph{Arithmetic circuits: a survey of recent results and open questions}, Found.\ Trends Theor.\ Comput.\ Sci.\ \textbf{5} (2010), 207--388, \url{https://doi.org/10.1561/0400000039}
+
+\bibitem{Sil25}
+O.~Silina, \emph{A polyhedral perspective on the perfect matching lattice}, preprint, November 2025, \url{https://arxiv.org/abs/2511.03863}
+
+\bibitem{Str73}
+V.~Strassen, \emph{Vermeidung von Divisionen}, J.\ Reine Angew.\ Math.\ \textbf{264} (1973), 184--202, \url{https://doi.org/10.1515/crll.1973.264.184}
+
+\bibitem{ST17}
+O.~Svensson and J.~Tarnawski, \emph{The matching problem in general graphs is in quasi-NC}, Proc.\ 58th IEEE Symposium on Foundations of Computer Science (FOCS), 2017, 696--707, \url{https://doi.org/10.1109/FOCS.2017.70}
+
+\bibitem{Wig19}
+A.~Wigderson, \emph{Mathematics and Computation: A Theory Revolutionizing Technology and Science}, Princeton University Press, 2019.
+
+\end{thebibliography}
+}
+
+\end{document}
